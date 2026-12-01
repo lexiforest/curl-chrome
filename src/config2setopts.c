@@ -525,6 +525,9 @@ static CURLcode ssl_setopts(struct OperationConfig *config, CURL *curl)
   if(config->tls_grease)
     my_setopt_long(curl, CURLOPT_TLS_GREASE, 1L);
 
+  if(config->tls_grease_sigalgs)
+    my_setopt_long(curl, CURLOPT_TLS_GREASE_SIGALGS, 1L);
+
   if(config->tls_extension_order)
     my_setopt_str(curl, CURLOPT_TLS_EXTENSION_ORDER, config->tls_extension_order);
 
@@ -560,6 +563,10 @@ static CURLcode ssl_setopts(struct OperationConfig *config, CURL *curl)
   if(config->tls_trust_anchors)
     my_setopt_str(curl, CURLOPT_TLS_TRUST_ANCHORS,
                   config->tls_trust_anchors);
+
+  if(config->tls_trust_anchors_permute >= 0)
+    my_setopt_long(curl, CURLOPT_TLS_TRUST_ANCHORS_PERMUTE,
+                   (long)config->tls_trust_anchors_permute);
 
   my_setopt_long(curl, CURLOPT_TLS_STATUS_REQUEST, 1L);
   /* end of curl-impersonate */

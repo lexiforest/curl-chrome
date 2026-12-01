@@ -155,7 +155,9 @@ struct OperationConfig {
   char *impersonate;
   bool http2_no_priority;
   bool tls_grease;
+  bool tls_grease_sigalgs;
   char *tls_trust_anchors;
+  int tls_trust_anchors_permute; /* -1: not set */
   char *tls_extension_order;
   char *tls_delegated_credentials;
   long tls_record_size_limit;

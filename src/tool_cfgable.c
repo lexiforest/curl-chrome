@@ -52,6 +52,7 @@ struct OperationConfig *config_alloc(void)
   config->http3_ssl_permute_extensions =
     CURL_HTTP3_SSL_PERMUTE_FALLBACK;
   config->quic_initial_packet_number = 0L;
+  config->tls_trust_anchors_permute = -1;
   config->happy_eyeballs_timeout_ms = CURL_HET_DEFAULT;
   config->http09_allowed = FALSE;
   config->ftp_skip_ip = TRUE;

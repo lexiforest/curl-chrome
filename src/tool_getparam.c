@@ -375,6 +375,7 @@ static const struct LongShort aliases[] = {
   {"tls-earlydata",              ARG_BOOL|ARG_TLS, ' ', C_TLS_EARLYDATA},
   {"tls-extension-order",        ARG_STRG, ' ', C_TLS_EXTENSION_ORDER},  // curl-impersonate
   {"tls-grease",                 ARG_BOOL, ' ', C_TLS_GREASE},  // curl-impersonate
+  {"tls-grease-sigalgs",         ARG_BOOL, ' ', C_TLS_GREASE_SIGALGS},
   {"tls-key-shares-limit",       ARG_STRG, ' ', C_TLS_KEY_SHARES_LIMIT},  // curl-impersonate
   {"tls-max",                    ARG_STRG|ARG_TLS, ' ', C_TLS_MAX},
   {"tls-permute-extensions",     ARG_BOOL, ' ', C_TLS_PERMUTE_EXTENSIONS},  // curl-impersonate
@@ -382,6 +383,8 @@ static const struct LongShort aliases[] = {
   {"tls-session-ticket",         ARG_BOOL, ' ', C_TLS_SESSION_TICKET},  // curl-impersonate
   {"tls-signed-cert-timestamps", ARG_BOOL, ' ', C_TLS_SIGNED_CERT_TIMESTAMPS}, // curl-impersonate
   {"tls-trust-anchors",          ARG_STRG, ' ', C_TLS_TRUST_ANCHORS}, // curl-impersonate
+  {"tls-trust-anchors-permute",  ARG_BOOL, ' ',
+   C_TLS_TRUST_ANCHORS_PERMUTE},
   {"tls-use-new-alps-codepoint", ARG_BOOL, ' ', C_TLS_USE_NEW_ALPS_CODEPOINT},  // curl-impersonate
   {"tls13-ciphers",              ARG_STRG|ARG_TLS, ' ', C_TLS13_CIPHERS},
   {"tlsauthtype",               ARG_STRG|ARG_TLS|ARG_DEPR, ' ', C_TLSAUTHTYPE},
@@ -2087,6 +2090,13 @@ static ParameterError opt_bool(struct OperationConfig *config,
     break;
   case C_TLS_GREASE:  /* --tls-grease curl-impersonate */
     config->tls_grease = toggle;
+    break;
+  case C_TLS_GREASE_SIGALGS:  /* --tls-grease-sigalgs curl-impersonate */
+    config->tls_grease_sigalgs = toggle;
+    break;
+  case C_TLS_TRUST_ANCHORS_PERMUTE:
+    /* --tls-trust-anchors-permute curl-impersonate */
+    config->tls_trust_anchors_permute = toggle ? 1 : 0;
     break;
   case C_TLS_USE_NEW_ALPS_CODEPOINT: /* --tls-use-new-alps-codepoint curl-impersonate */
     config->tls_use_new_alps_codepoint = toggle;

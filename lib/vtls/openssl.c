@@ -4296,7 +4296,7 @@ static CURLcode ossl_init_method(struct Curl_cfilter *cf,
 
 #ifdef OPENSSL_IS_BORINGSSL
 static CURLcode set_trust_anchors(struct Curl_easy *data, SSL_CTX *ctx,
-                                  const char *anchors)
+                                  const char *anchors, bool permute)
 {
   CBB ids;
   CURLcode result = CURLE_OK;
@@ -4365,8 +4365,9 @@ static CURLcode set_trust_anchors(struct Curl_easy *data, SSL_CTX *ctx,
     }
 
     /* The IDs form a set. Randomize only the temporary wire order, leaving
-     * the configured value stable for connection and session cache keys. */
-    for(i = id_count; i > 1; i--) {
+     * the configured value stable for connection and session cache keys.
+     * Without permute, keep the configured order (Chrome 158 sorts them). */
+    for(i = permute ? id_count : 0; i > 1; i--) {
       size_t random;
       size_t threshold = (size_t)(-i) % i;
       size_t selected;
@@ -4717,9 +4718,15 @@ CURLcode Curl_ossl_ctx_init(struct ossl_ctx *octx,
   else if(data->set.tls_grease)
     SSL_CTX_set_grease_enabled(octx->ssl_ctx, 1);
 
+  /* curl-impersonate: GREASE in signature_algorithms, as Chrome 158 does
+   * (SSL_CTX_set_grease_sigalgs_enabled, crbug.com/526597789). */
+  if(peer->transport != TRNSPRT_QUIC && data->set.tls_grease_sigalgs)
+    SSL_CTX_set_grease_sigalgs_enabled(octx->ssl_ctx, 1);
+
   if(conn_config->trust_anchors) {
-    CURLcode result = set_trust_anchors(data, octx->ssl_ctx,
-                                        conn_config->trust_anchors);
+    CURLcode result = set_trust_anchors(
+      data, octx->ssl_ctx, conn_config->trust_anchors,
+      !data->set.tls_trust_anchors_keep_order);
     if(result)
       return result;
   }
