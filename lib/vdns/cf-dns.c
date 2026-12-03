@@ -665,8 +665,8 @@ CURLcode Curl_conn_dns_add_https_resolve(struct Curl_easy *data,
 }
 
 /* Return the HTTPS-RR info from the first "resolve" filter at the
- * connection. If the DNS resolving is not done yet or if there
- * is no HTTPS-RR info, returns NULL.
+ * connection. If the DNS resolving is not done yet, if there is no
+ * HTTPS-RR info or if the connect stopped waiting for it, returns NULL.
  */
 const struct Curl_https_rrinfo *Curl_conn_dns_get_https(struct Curl_easy *data,
                                                         int8_t sockindex,
@@ -678,6 +678,8 @@ const struct Curl_https_rrinfo *Curl_conn_dns_get_https(struct Curl_easy *data,
       struct cf_dns_ctx *ctx = cf->ctx;
       if(Curl_peer_same_destination(ctx->peer, peer) &&
          (ctx->dns_queries & CURL_DNSQ_HTTPS)) {
+        if(ctx->https_await_expired)
+          return NULL;
         if(ctx->dns)
           return ctx->dns->hinfo;
         else
@@ -698,7 +700,7 @@ bool Curl_conn_dns_resolved_https(struct Curl_easy *data,
       struct cf_dns_ctx *ctx = cf->ctx;
       if(Curl_peer_same_destination(ctx->peer, peer) &&
          (ctx->dns_queries & CURL_DNSQ_HTTPS)) {
-        if(ctx->dns)
+        if(ctx->dns || ctx->https_await_expired)
           return TRUE;
         else
           return Curl_resolv_knows_https(data, ctx->resolv_id);
