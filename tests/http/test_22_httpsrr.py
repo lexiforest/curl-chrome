@@ -275,3 +275,42 @@ class TestHTTPSRR:
                 for thread in threads:
                     thread.join(timeout=3)
                     assert not thread.is_alive()
+
+    # With ECH, a slow HTTPS-RR must not stall the handshake until the
+    # connect timeout. TLS waits briefly, then goes on without ECHConfig.
+    @pytest.mark.skipif(condition=not Env.curl_has_feature('ECH'),
+                        reason="no ECH support")
+    def test_22_10_httpsrr_ech_wait_limit(self, env: Env, httpd, dnsd):
+        dnsd.set_answers(addr_a=['127.0.0.1'], delay_https_ms=5000)
+        run_env, xargs = self.dns_settings('DNS', dnsd)
+        run_env.pop('CURL_DBG_AWAIT_HTTPSRR')
+        xargs.extend(['--ech', 'true', '--max-time', '3'])
+        curl = CurlClient(env=env, run_env=run_env, force_resolv=False)
+        url = f'https://{env.domain1}:{env.https_port}/data.json'
+        r = curl.http_download(urls=[url], extra_args=xargs)
+        r.check_exit_code(0)
+        r.check_stats(count=1, http_status=200, exitcode=0)
+        assert r.stats[0]['time_appconnect'] < 1, r.dump_logs()
+
+    # Like Chrome, the wait limit starts only after all address answers
+    # are in, even when the transport already connected on the first one.
+    @pytest.mark.skipif(condition=not Env.curl_has_feature('ECH'),
+                        reason="no ECH support")
+    def test_22_11_httpsrr_ech_wait_after_addresses(self, env: Env, httpd,
+                                                    dnsd):
+        try:
+            socket.socket(socket.AF_INET6, socket.SOCK_DGRAM).close()
+        except OSError:
+            pytest.skip("no IPv6, curl does not query AAAA")
+        dnsd.set_answers(addr_a=['127.0.0.1'], delay_aaaa_ms=1000,
+                         delay_https_ms=5000)
+        run_env, xargs = self.dns_settings('DNS', dnsd)
+        run_env.pop('CURL_DBG_AWAIT_HTTPSRR')
+        xargs.extend(['--ech', 'true', '--max-time', '4'])
+        curl = CurlClient(env=env, run_env=run_env, force_resolv=False)
+        url = f'https://{env.domain1}:{env.https_port}/data.json'
+        r = curl.http_download(urls=[url], extra_args=xargs)
+        r.check_exit_code(0)
+        r.check_stats(count=1, http_status=200, exitcode=0)
+        assert r.stats[0]['time_connect'] < 1, r.dump_logs()
+        assert 1 <= r.stats[0]['time_appconnect'] < 2, r.dump_logs()
