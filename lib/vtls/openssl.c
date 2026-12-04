@@ -4315,7 +4315,7 @@ static CURLcode set_trust_anchors(struct Curl_easy *data, SSL_CTX *ctx,
   size_t id_count = 0;
   const unsigned char **ordered_ids = NULL;
   const unsigned char *wire_ids;
-  unsigned char *sorted_ids = NULL;
+  unsigned char *reordered_ids = NULL;
 
   if(!anchors[0]) {
     if(SSL_CTX_set1_requested_trust_anchors(ctx, NULL, 0))
@@ -4360,13 +4360,13 @@ static CURLcode set_trust_anchors(struct Curl_easy *data, SSL_CTX *ctx,
   }
 
   wire_ids = CBB_data(&ids);
-  if(sorted && id_count > 1) {
+  if(id_count > 1) {
     size_t i;
     size_t offset = 0;
 
     ordered_ids = curlx_calloc(id_count, sizeof(*ordered_ids));
-    sorted_ids = curlx_malloc(CBB_len(&ids));
-    if(!ordered_ids || !sorted_ids) {
+    reordered_ids = curlx_malloc(CBB_len(&ids));
+    if(!ordered_ids || !reordered_ids) {
       result = CURLE_OUT_OF_MEMORY;
       goto out;
     }
@@ -4376,18 +4376,40 @@ static CURLcode set_trust_anchors(struct Curl_easy *data, SSL_CTX *ctx,
       offset += wire_ids[offset] + 1;
     }
 
-    /* Chrome 154+ sorts the binary IDs lexicographically. Chrome 152/153
-     * preserve the configured capture order, without per-connection shuffle.
+    /* Chrome 154+ sorts the binary IDs lexicographically. For Chrome 152/153,
+     * approximate hash-set ordering with a per-connection shuffle.
      * Leave the configured string unchanged for connection/cache keys. */
-    qsort(ordered_ids, id_count, sizeof(*ordered_ids), trust_anchor_compare);
+    if(sorted)
+      qsort(ordered_ids, id_count, sizeof(*ordered_ids), trust_anchor_compare);
+    else {
+      for(i = id_count; i > 1; i--) {
+        size_t random;
+        size_t threshold = (size_t)(-i) % i;
+        size_t selected;
+        const unsigned char *swap;
+
+        do {
+          result = Curl_rand(data, (unsigned char *)&random, sizeof(random));
+          if(result) {
+            failf(data, "failed randomizing TLS trust anchor list");
+            goto out;
+          }
+        } while(random < threshold);
+
+        selected = random % i;
+        swap = ordered_ids[i - 1];
+        ordered_ids[i - 1] = ordered_ids[selected];
+        ordered_ids[selected] = swap;
+      }
+    }
 
     offset = 0;
     for(i = 0; i < id_count; i++) {
       size_t encoded_len = ordered_ids[i][0] + 1;
-      memcpy(sorted_ids + offset, ordered_ids[i], encoded_len);
+      memcpy(reordered_ids + offset, ordered_ids[i], encoded_len);
       offset += encoded_len;
     }
-    wire_ids = sorted_ids;
+    wire_ids = reordered_ids;
   }
 
   if(!SSL_CTX_set1_requested_trust_anchors(ctx, wire_ids, CBB_len(&ids))) {
@@ -4399,7 +4421,7 @@ static CURLcode set_trust_anchors(struct Curl_easy *data, SSL_CTX *ctx,
 out:
   CBB_cleanup(&ids);
   curlx_free(ordered_ids);
-  curlx_free(sorted_ids);
+  curlx_free(reordered_ids);
   return result;
 }
 #endif
