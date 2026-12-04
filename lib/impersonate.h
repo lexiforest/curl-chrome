@@ -54,10 +54,10 @@ struct impersonate_opts {
   long quic_initial_packet_number;
   const char *quic_transport_parameters;
   bool tls_permute_extensions;
+  bool tls_trust_anchors_sorted; /* sort encoded IDs; false keeps wire order */
   bool tls_use_new_alps_codepoint;
   bool tls_signed_cert_timestamps;
   const char *tls_trust_anchors;
-  bool tls_trust_anchors_sorted; /* sort encoded IDs; false keeps wire order */
   const char *ech;
   const char *tls_extension_order;
   const char *http3_tls_extension_order;

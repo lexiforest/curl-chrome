@@ -270,6 +270,11 @@ static CURLcode ssl_peer_key_build(struct ssl_filter_config *ssl,
     if(result)
       goto out;
   }
+  if(peer->transport != TRNSPRT_QUIC && ssl->tls_grease_sigalgs) {
+    result = curlx_dyn_add(&buf, ":GREASE-SIGALGS");
+    if(result)
+      goto out;
+  }
   if(ssl->trust_anchors) {
     result = curlx_dyn_addf(&buf, ":TRUSTANCHORS-%s:%s", ssl->trust_anchors,
                             ssl->tls_trust_anchors_sorted ?

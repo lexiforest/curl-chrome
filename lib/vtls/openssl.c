@@ -4715,7 +4715,7 @@ CURLcode Curl_ossl_ctx_init(struct ossl_ctx *octx,
 
   /* curl-impersonate: GREASE in signature_algorithms, as Chrome 158 does
    * (SSL_CTX_set_grease_sigalgs_enabled, crbug.com/526597789). */
-  if(peer->transport != TRNSPRT_QUIC && data->set.tls_grease_sigalgs)
+  if(peer->transport != TRNSPRT_QUIC && conn_config->tls_grease_sigalgs)
     SSL_CTX_set_grease_sigalgs_enabled(octx->ssl_ctx, 1);
 
   if(conn_config->trust_anchors) {

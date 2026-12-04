@@ -201,6 +201,7 @@ static bool match_ssl_primary_config(struct Curl_easy *data,
      (c1->verifyhost == c2->verifyhost) &&
      (c1->verifystatus == c2->verifystatus) &&
      (c1->enable_ticket == c2->enable_ticket) &&
+     (c1->tls_grease_sigalgs == c2->tls_grease_sigalgs) &&
      (c1->http3_ssl_permute_extensions ==
       c2->http3_ssl_permute_extensions) &&
      (c1->auto_client_cert == c2->auto_client_cert) &&
@@ -272,6 +273,7 @@ static bool clone_ssl_primary_config(struct ssl_filter_config *source,
   dest->native_ca_store = source->native_ca_store;
   dest->cache_session = source->cache_session;
   dest->enable_ticket = source->enable_ticket;
+  dest->tls_grease_sigalgs = source->tls_grease_sigalgs;
   dest->tls_trust_anchors_sorted = source->tls_trust_anchors_sorted;
   dest->http3_ssl_permute_extensions =
     source->http3_ssl_permute_extensions;
@@ -406,6 +408,7 @@ static CURLcode ssl_filter_config_tmp_init(
   ssl_origin->http3_tls_extension_order =
     ssl_easy_steal(data, STRING_HTTP3_TLS_EXTENSION_ORDER);
   ssl_origin->enable_ticket = data->set.ssl_enable_ticket;
+  ssl_origin->tls_grease_sigalgs = data->set.tls_grease_sigalgs;
   ssl_origin->trust_anchors =
     ssl_easy_steal(data, STRING_TLS_TRUST_ANCHORS);
   ssl_origin->tls_trust_anchors_sorted = data->set.tls_trust_anchors_sorted;
@@ -500,6 +503,7 @@ static CURLcode ssl_filter_config_tmp_init(
   ssl_proxy->pinned_key =
     ssl_easy_steal(data, STRING_SSL_PINNEDPUBLICKEY_PROXY);
   ssl_proxy->enable_ticket = data->set.ssl_enable_ticket;
+  ssl_proxy->tls_grease_sigalgs = data->set.tls_grease_sigalgs;
   ssl_proxy->tls_trust_anchors_sorted = data->set.tls_trust_anchors_sorted;
   ssl_proxy->cert_blob = data->set.blobs[BLOB_CERT_PROXY];
   ssl_proxy->ca_info_blob = data->set.blobs[BLOB_CAINFO_PROXY];
