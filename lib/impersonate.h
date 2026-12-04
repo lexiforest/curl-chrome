@@ -54,6 +54,7 @@ struct impersonate_opts {
   long quic_initial_packet_number;
   const char *quic_transport_parameters;
   bool tls_permute_extensions;
+  bool tls_trust_anchors_sorted; /* sort encoded IDs; false shuffles them */
   bool tls_use_new_alps_codepoint;
   bool tls_signed_cert_timestamps;
   const char *tls_trust_anchors;
@@ -64,6 +65,7 @@ struct impersonate_opts {
   int tls_record_size_limit;
   int tls_key_shares_limit;  // for firefox key_shares extension
   bool tls_grease;
+  bool tls_grease_sigalgs; /* GREASE in signature_algorithms */
   int http2_stream_weight;
   int http2_stream_exclusive;
   bool http2_no_priority;  // disable http2 priority in header frame

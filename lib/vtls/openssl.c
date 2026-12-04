@@ -4295,15 +4295,27 @@ static CURLcode ossl_init_method(struct Curl_cfilter *cf,
 }
 
 #ifdef OPENSSL_IS_BORINGSSL
+static int trust_anchor_compare(const void *a, const void *b)
+{
+  const unsigned char *id1 = *(const unsigned char * const *)a;
+  const unsigned char *id2 = *(const unsigned char * const *)b;
+  size_t len = id1[0] < id2[0] ? id1[0] : id2[0];
+  int result = memcmp(id1 + 1, id2 + 1, len);
+
+  /* Compare the encoded IDs, excluding their length prefixes. */
+  return result ? result : (int)id1[0] - (int)id2[0];
+}
+
 static CURLcode set_trust_anchors(struct Curl_easy *data, SSL_CTX *ctx,
-                                  const char *anchors)
+                                  const char *anchors, bool sorted)
 {
   CBB ids;
   CURLcode result = CURLE_OK;
   const char *start = anchors;
   size_t id_count = 0;
-  size_t *offsets = NULL;
-  unsigned char *shuffled = NULL;
+  const unsigned char **ordered_ids = NULL;
+  const unsigned char *wire_ids;
+  unsigned char *reordered_ids = NULL;
 
   if(!anchors[0]) {
     if(SSL_CTX_set1_requested_trust_anchors(ctx, NULL, 0))
@@ -4347,54 +4359,60 @@ static CURLcode set_trust_anchors(struct Curl_easy *data, SSL_CTX *ctx,
     }
   }
 
-  offsets = calloc(id_count, sizeof(*offsets));
-  shuffled = malloc(CBB_len(&ids));
-  if(!offsets || !shuffled) {
-    result = CURLE_OUT_OF_MEMORY;
-    goto out;
-  }
-
-  {
-    const unsigned char *encoded = CBB_data(&ids);
+  wire_ids = CBB_data(&ids);
+  if(id_count > 1) {
     size_t i;
     size_t offset = 0;
 
-    for(i = 0; i < id_count; i++) {
-      offsets[i] = offset;
-      offset += encoded[offset] + 1;
+    ordered_ids = curlx_calloc(id_count, sizeof(*ordered_ids));
+    reordered_ids = curlx_malloc(CBB_len(&ids));
+    if(!ordered_ids || !reordered_ids) {
+      result = CURLE_OUT_OF_MEMORY;
+      goto out;
     }
 
-    /* The IDs form a set. Randomize only the temporary wire order, leaving
-     * the configured value stable for connection and session cache keys. */
-    for(i = id_count; i > 1; i--) {
-      size_t random;
-      size_t threshold = (size_t)(-i) % i;
-      size_t selected;
-      size_t swap;
+    for(i = 0; i < id_count; i++) {
+      ordered_ids[i] = wire_ids + offset;
+      offset += wire_ids[offset] + 1;
+    }
 
-      do {
-        result = Curl_rand(data, (unsigned char *)&random, sizeof(random));
-        if(result) {
-          failf(data, "failed randomizing TLS trust anchor list");
-          goto out;
-        }
-      } while(random < threshold);
+    /* Chrome 154+ sorts the binary IDs lexicographically. For Chrome 152/153,
+     * approximate hash-set ordering with a per-connection shuffle.
+     * Leave the configured string unchanged for connection/cache keys. */
+    if(sorted)
+      qsort(ordered_ids, id_count, sizeof(*ordered_ids), trust_anchor_compare);
+    else {
+      for(i = id_count; i > 1; i--) {
+        size_t random;
+        size_t threshold = (size_t)(-i) % i;
+        size_t selected;
+        const unsigned char *swap;
 
-      selected = random % i;
-      swap = offsets[i - 1];
-      offsets[i - 1] = offsets[selected];
-      offsets[selected] = swap;
+        do {
+          result = Curl_rand(data, (unsigned char *)&random, sizeof(random));
+          if(result) {
+            failf(data, "failed randomizing TLS trust anchor list");
+            goto out;
+          }
+        } while(random < threshold);
+
+        selected = random % i;
+        swap = ordered_ids[i - 1];
+        ordered_ids[i - 1] = ordered_ids[selected];
+        ordered_ids[selected] = swap;
+      }
     }
 
     offset = 0;
     for(i = 0; i < id_count; i++) {
-      size_t encoded_len = encoded[offsets[i]] + 1;
-      memcpy(&shuffled[offset], &encoded[offsets[i]], encoded_len);
+      size_t encoded_len = ordered_ids[i][0] + 1;
+      memcpy(reordered_ids + offset, ordered_ids[i], encoded_len);
       offset += encoded_len;
     }
+    wire_ids = reordered_ids;
   }
 
-  if(!SSL_CTX_set1_requested_trust_anchors(ctx, shuffled, CBB_len(&ids))) {
+  if(!SSL_CTX_set1_requested_trust_anchors(ctx, wire_ids, CBB_len(&ids))) {
     result = CURLE_SSL_CONNECT_ERROR;
     failf(data, "failed setting TLS trust anchor list");
     goto out;
@@ -4402,8 +4420,8 @@ static CURLcode set_trust_anchors(struct Curl_easy *data, SSL_CTX *ctx,
 
 out:
   CBB_cleanup(&ids);
-  free(offsets);
-  free(shuffled);
+  curlx_free(ordered_ids);
+  curlx_free(reordered_ids);
   return result;
 }
 #endif
@@ -4717,9 +4735,15 @@ CURLcode Curl_ossl_ctx_init(struct ossl_ctx *octx,
   else if(data->set.tls_grease)
     SSL_CTX_set_grease_enabled(octx->ssl_ctx, 1);
 
+  /* curl-impersonate: GREASE in signature_algorithms, as Chrome 158 does
+   * (SSL_CTX_set_grease_sigalgs_enabled, crbug.com/526597789). */
+  if(peer->transport != TRNSPRT_QUIC && conn_config->tls_grease_sigalgs)
+    SSL_CTX_set_grease_sigalgs_enabled(octx->ssl_ctx, 1);
+
   if(conn_config->trust_anchors) {
-    CURLcode result = set_trust_anchors(data, octx->ssl_ctx,
-                                        conn_config->trust_anchors);
+    CURLcode result = set_trust_anchors(
+      data, octx->ssl_ctx, conn_config->trust_anchors,
+      conn_config->tls_trust_anchors_sorted);
     if(result)
       return result;
   }

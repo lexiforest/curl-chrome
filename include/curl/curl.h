@@ -2458,6 +2458,10 @@ typedef enum {
    * randomized distribution; non-negative values select a fixed number. */
   CURLOPT(CURLOPT_QUIC_INITIAL_PACKET_NUMBER, CURLOPTTYPE_LONG, 1041),
 
+  /* curl-impersonate: Send a GREASE value in the ClientHello
+   * signature_algorithms extension (TCP only), as Chrome 158 does. */
+  CURLOPT(CURLOPT_TLS_GREASE_SIGALGS, CURLOPTTYPE_LONG, 1042),
+
   CURLOPT_LASTENTRY /* the last unused */
 } CURLoption;
 

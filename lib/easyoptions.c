@@ -396,6 +396,7 @@ const struct curl_easyoption Curl_easyopts[] = {
     CURLOT_STRING, 0 },
   { "TLS_EXTENSION_ORDER", CURLOPT_TLS_EXTENSION_ORDER, CURLOT_STRING, 0 },
   { "TLS_GREASE", CURLOPT_TLS_GREASE, CURLOT_LONG, 0 },
+  { "TLS_GREASE_SIGALGS", CURLOPT_TLS_GREASE_SIGALGS, CURLOT_LONG, 0 },
   { "TLS_KEY_SHARES_LIMIT", CURLOPT_TLS_KEY_SHARES_LIMIT, CURLOT_LONG, 0 },
   { "TLS_KEY_USAGE_NO_CHECK", CURLOPT_TLS_KEY_USAGE_NO_CHECK,
     CURLOT_LONG, 0 },
@@ -445,6 +446,6 @@ const struct curl_easyoption Curl_easyopts[] = {
  */
 int Curl_easyopts_check(void)
 {
-  return (CURLOPT_LASTENTRY % 10000) != (1041 + 1);
+  return (CURLOPT_LASTENTRY % 10000) != (1042 + 1);
 }
 #endif

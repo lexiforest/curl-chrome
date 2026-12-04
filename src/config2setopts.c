@@ -525,6 +525,9 @@ static CURLcode ssl_setopts(struct OperationConfig *config, CURL *curl)
   if(config->tls_grease)
     my_setopt_long(curl, CURLOPT_TLS_GREASE, 1L);
 
+  if(config->tls_grease_sigalgs)
+    my_setopt_long(curl, CURLOPT_TLS_GREASE_SIGALGS, 1L);
+
   if(config->tls_extension_order)
     my_setopt_str(curl, CURLOPT_TLS_EXTENSION_ORDER, config->tls_extension_order);
 
