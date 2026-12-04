@@ -70,6 +70,7 @@ struct ssl_filter_config {
   BIT(native_ca_store);  /* use the native CA store of operating system */
   BIT(cache_session);    /* cache session or not */
   BIT(enable_ticket);    /* enable the TLS session ticket extension */
+  BIT(tls_trust_anchors_sorted); /* sort encoded trust anchor IDs */
   BIT(http3_ssl_permute_extensions); /* HTTP/3 TLS extension permutation */
   BIT(deep_copy);        /* members are deep copies, eg. owned here */
   BIT(earlydata);        /* use TLS 1.3 early data */

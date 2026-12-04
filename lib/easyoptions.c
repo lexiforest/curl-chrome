@@ -405,8 +405,6 @@ const struct curl_easyoption Curl_easyopts[] = {
     CURLOT_LONG, 0 },
   { "TLS_STATUS_REQUEST", CURLOPT_TLS_STATUS_REQUEST, CURLOT_LONG, 0 },
   { "TLS_TRUST_ANCHORS", CURLOPT_TLS_TRUST_ANCHORS, CURLOT_STRING, 0 },
-  { "TLS_TRUST_ANCHORS_PERMUTE", CURLOPT_TLS_TRUST_ANCHORS_PERMUTE,
-    CURLOT_LONG, 0 },
   { "TLS_USE_NEW_ALPS_CODEPOINT", CURLOPT_TLS_USE_NEW_ALPS_CODEPOINT,
     CURLOT_LONG, 0 },
   { "TRAILERDATA", CURLOPT_TRAILERDATA, CURLOT_CBPTR, 0 },
@@ -448,6 +446,6 @@ const struct curl_easyoption Curl_easyopts[] = {
  */
 int Curl_easyopts_check(void)
 {
-  return (CURLOPT_LASTENTRY % 10000) != (1043 + 1);
+  return (CURLOPT_LASTENTRY % 10000) != (1042 + 1);
 }
 #endif

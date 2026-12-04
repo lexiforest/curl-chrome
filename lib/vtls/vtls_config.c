@@ -229,6 +229,8 @@ static bool match_ssl_primary_config(struct Curl_easy *data,
      curl_strequal(c1->http3_tls_extension_order,
                    c2->http3_tls_extension_order) &&
      curl_strequal(c1->trust_anchors, c2->trust_anchors) &&
+     (!c1->trust_anchors ||
+      (c1->tls_trust_anchors_sorted == c2->tls_trust_anchors_sorted)) &&
      Curl_safecmp(c1->CRLfile, c2->CRLfile) &&
      Curl_safecmp(c1->pinned_key, c2->pinned_key) &&
      curl_strequal(c1->cert_type, c2->cert_type) &&
@@ -270,6 +272,7 @@ static bool clone_ssl_primary_config(struct ssl_filter_config *source,
   dest->native_ca_store = source->native_ca_store;
   dest->cache_session = source->cache_session;
   dest->enable_ticket = source->enable_ticket;
+  dest->tls_trust_anchors_sorted = source->tls_trust_anchors_sorted;
   dest->http3_ssl_permute_extensions =
     source->http3_ssl_permute_extensions;
   dest->auto_client_cert = source->auto_client_cert;
@@ -405,6 +408,7 @@ static CURLcode ssl_filter_config_tmp_init(
   ssl_origin->enable_ticket = data->set.ssl_enable_ticket;
   ssl_origin->trust_anchors =
     ssl_easy_steal(data, STRING_TLS_TRUST_ANCHORS);
+  ssl_origin->tls_trust_anchors_sorted = data->set.tls_trust_anchors_sorted;
   ssl_origin->http3_ssl_permute_extensions =
     Curl_ssl_http3_permute_extensions(data);
 
@@ -496,6 +500,7 @@ static CURLcode ssl_filter_config_tmp_init(
   ssl_proxy->pinned_key =
     ssl_easy_steal(data, STRING_SSL_PINNEDPUBLICKEY_PROXY);
   ssl_proxy->enable_ticket = data->set.ssl_enable_ticket;
+  ssl_proxy->tls_trust_anchors_sorted = data->set.tls_trust_anchors_sorted;
   ssl_proxy->cert_blob = data->set.blobs[BLOB_CERT_PROXY];
   ssl_proxy->ca_info_blob = data->set.blobs[BLOB_CAINFO_PROXY];
   ssl_proxy->issuercert = ssl_easy_steal(data, STRING_SSL_ISSUERCERT_PROXY);

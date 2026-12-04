@@ -1176,7 +1176,7 @@ struct UserDefined {
   CURLhttp3sslpermute http3_ssl_permute_extensions;
   BIT(tls_grease);  /* TLS grease? */
   BIT(tls_grease_sigalgs);  /* GREASE in signature_algorithms? */
-  BIT(tls_trust_anchors_keep_order);  /* don't shuffle trust anchors */
+  BIT(tls_trust_anchors_sorted); /* sort encoded trust anchor IDs */
   BIT(tls_key_usage_no_check);  /* TLS key_usage_check? */
   BIT(tls_signed_cert_timestamps);  /* TLS signed cert timestamps? */
   BIT(tls_status_request);  /* TLS status request */

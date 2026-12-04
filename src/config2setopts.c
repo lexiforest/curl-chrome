@@ -564,10 +564,6 @@ static CURLcode ssl_setopts(struct OperationConfig *config, CURL *curl)
     my_setopt_str(curl, CURLOPT_TLS_TRUST_ANCHORS,
                   config->tls_trust_anchors);
 
-  if(config->tls_trust_anchors_permute >= 0)
-    my_setopt_long(curl, CURLOPT_TLS_TRUST_ANCHORS_PERMUTE,
-                   (long)config->tls_trust_anchors_permute);
-
   my_setopt_long(curl, CURLOPT_TLS_STATUS_REQUEST, 1L);
   /* end of curl-impersonate */
 
