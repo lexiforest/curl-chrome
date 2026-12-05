@@ -1542,6 +1542,31 @@ bool Curl_ssl_need_httpsrr(struct Curl_cfilter *cf)
   }
   return FALSE;
 }
+
+/* curl-impersonate: how long the TLS connect waits for a missing HTTPS-RR
+ * answer after all address answers are in. Chrome waits at most 50ms for
+ * HTTPS records once its A and AAAA queries are done
+ * (UseDnsHttpsSvcbInsecureExtraTimeMax) and then connects without them,
+ * sending a GREASE ECH extension. Our clock starts no earlier than that
+ * and runs the full 50ms, so we are never less patient than Chrome.
+ * Without a bound, a resolver that drops HTTPS queries stalls every
+ * handshake until the connect timeout. */
+#define CURL_ECH_HTTPSRR_AWAIT_MS 50
+
+bool Curl_ssl_await_httpsrr(struct Curl_cfilter *cf,
+                            struct Curl_easy *data,
+                            struct Curl_peer *peer)
+{
+  struct ssl_filter_config *conn_config;
+
+  if(!Curl_ssl_need_httpsrr(cf))
+    return FALSE;
+  conn_config = Curl_ssl_cf_get_filter_config(cf);
+  /* ECH hard needs an ECHConfig, there is no point in going on without */
+  return Curl_conn_dns_await_https(data, cf->sockindex, peer,
+                                   (conn_config->ech == CURLECH_HARD) ?
+                                   -1 : CURL_ECH_HTTPSRR_AWAIT_MS);
+}
 #endif
 
 static CURLcode vtls_shutdown_blocking(struct Curl_cfilter *cf,
