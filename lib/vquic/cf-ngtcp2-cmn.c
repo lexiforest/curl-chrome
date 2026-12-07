@@ -958,6 +958,79 @@ out:
 }
 
 
+static CURLcode quic_version_settings(struct cf_ngtcp2_ctx *ctx,
+                                     struct Curl_easy *data,
+                                     uint32_t **pversions)
+{
+  ngtcp2_transport_params params;
+  const ngtcp2_version_info *vi;
+  uint32_t *versions;
+  size_t count;
+  size_t i;
+  int rc;
+  bool chosen_present = FALSE;
+
+  *pversions = NULL;
+  ctx->version = NGTCP2_PROTO_VER_V1;
+  if(!curlx_dyn_len(&ctx->tp_raw))
+    return CURLE_OK;
+
+  /* Retain the GREASE values and version order from the wire image.
+   * The raw override alone does not update ngtcp2's version state. */
+  rc = ngtcp2_transport_params_decode(&params,
+    (const uint8_t *)curlx_dyn_ptr(&ctx->tp_raw),
+    curlx_dyn_len(&ctx->tp_raw));
+  if(rc) {
+    failf(data, "invalid local QUIC transport params: %s",
+          ngtcp2_strerror(rc));
+    return CURLE_BAD_FUNCTION_ARGUMENT;
+  }
+  if(!params.version_info_present)
+    return CURLE_OK;
+
+  vi = &params.version_info;
+  if(!ngtcp2_is_supported_version(vi->chosen_version)) {
+    failf(data, "unsupported chosen QUIC version: 0x%08x",
+          vi->chosen_version);
+    return CURLE_BAD_FUNCTION_ARGUMENT;
+  }
+  count = vi->available_versionslen / sizeof(uint32_t);
+  if(!count) {
+    failf(data, "QUIC available versions must include the chosen version");
+    return CURLE_BAD_FUNCTION_ARGUMENT;
+  }
+  versions = curlx_malloc(vi->available_versionslen);
+  if(!versions)
+    return CURLE_OUT_OF_MEMORY;
+
+  for(i = 0; i < count; ++i) {
+    const uint8_t *p = vi->available_versions + i * sizeof(uint32_t);
+    uint32_t version = ((uint32_t)p[0] << 24) | ((uint32_t)p[1] << 16) |
+      ((uint32_t)p[2] << 8) | (uint32_t)p[3];
+
+    if(!ngtcp2_is_supported_version(version) &&
+       !ngtcp2_is_reserved_version(version)) {
+      failf(data, "unsupported available QUIC version: 0x%08x", version);
+      curlx_free(versions);
+      return CURLE_BAD_FUNCTION_ARGUMENT;
+    }
+    versions[i] = version;
+    if(version == vi->chosen_version)
+      chosen_present = TRUE;
+  }
+  if(!chosen_present) {
+    failf(data, "QUIC available versions must include the chosen version");
+    curlx_free(versions);
+    return CURLE_BAD_FUNCTION_ARGUMENT;
+  }
+
+  ctx->version = vi->chosen_version;
+  ctx->settings.available_versions = versions;
+  ctx->settings.available_versionslen = count;
+  *pversions = versions;
+  return CURLE_OK;
+}
+
 static CURLcode quic_settings(struct cf_ngtcp2_ctx *ctx,
                               struct Curl_easy *data,
                               struct cf_ngtcp2_io_ctx *pktx)
@@ -1428,7 +1501,7 @@ static ngtcp2_callbacks ng_callbacks = {
   NULL, /* lost_datagram */
   ngtcp2_crypto_get_path_challenge_data_cb,
   cb_stream_stop_sending,
-  NULL, /* version_negotiation */
+  ngtcp2_crypto_version_negotiation_cb,
   cb_recv_rx_key,
   NULL, /* recv_tx_key */
   NULL, /* early_data_rejected */
@@ -1744,6 +1817,7 @@ static CURLcode cf_connect_start(struct Curl_cfilter *cf,
   const char *cid_profile = CURL_EASY_STR(data, STRING_QUIC_CID_LENGTH);
   size_t dcidlen = NGTCP2_MAX_CIDLEN;
   size_t scidlen = NGTCP2_MAX_CIDLEN;
+  uint32_t *available_versions = NULL;
   const struct Curl_sockaddr_ex *sockaddr = NULL;
   int qfd;
   static const struct alpn_spec ALPN_SPEC_H3 = { { "h3" }, 1 };
@@ -1848,11 +1922,19 @@ static CURLcode cf_connect_start(struct Curl_cfilter *cf,
                      (socklen_t)remote->addrlen);
   }
 
+  result = quic_version_settings(ctx, data, &available_versions);
+  if(result)
+    return result;
+
   rc = ngtcp2_conn_client_new(&ctx->qconn, &ctx->dcid, &ctx->scid,
                               &ctx->connected_path,
-                              NGTCP2_PROTO_VER_V1, &ng_callbacks,
+                              ctx->version, &ng_callbacks,
                               &ctx->settings, &ctx->transport_params,
                               Curl_ngtcp2_mem(), cf);
+  /* ngtcp2 copies the version list during connection creation. */
+  curlx_free(available_versions);
+  ctx->settings.available_versions = NULL;
+  ctx->settings.available_versionslen = 0;
   if(rc)
     return CURLE_QUIC_CONNECT_ERROR;
 
