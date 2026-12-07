@@ -231,7 +231,7 @@ static bool match_ssl_primary_config(struct Curl_easy *data,
                    c2->http3_tls_extension_order) &&
      curl_strequal(c1->trust_anchors, c2->trust_anchors) &&
      (!c1->trust_anchors ||
-      (c1->tls_trust_anchors_sorted == c2->tls_trust_anchors_sorted)) &&
+      (c1->tls_trust_anchors_permute == c2->tls_trust_anchors_permute)) &&
      Curl_safecmp(c1->CRLfile, c2->CRLfile) &&
      Curl_safecmp(c1->pinned_key, c2->pinned_key) &&
      curl_strequal(c1->cert_type, c2->cert_type) &&
@@ -274,7 +274,7 @@ static bool clone_ssl_primary_config(struct ssl_filter_config *source,
   dest->cache_session = source->cache_session;
   dest->enable_ticket = source->enable_ticket;
   dest->tls_grease_sigalgs = source->tls_grease_sigalgs;
-  dest->tls_trust_anchors_sorted = source->tls_trust_anchors_sorted;
+  dest->tls_trust_anchors_permute = source->tls_trust_anchors_permute;
   dest->http3_ssl_permute_extensions =
     source->http3_ssl_permute_extensions;
   dest->auto_client_cert = source->auto_client_cert;
@@ -411,7 +411,7 @@ static CURLcode ssl_filter_config_tmp_init(
   ssl_origin->tls_grease_sigalgs = data->set.tls_grease_sigalgs;
   ssl_origin->trust_anchors =
     ssl_easy_steal(data, STRING_TLS_TRUST_ANCHORS);
-  ssl_origin->tls_trust_anchors_sorted = data->set.tls_trust_anchors_sorted;
+  ssl_origin->tls_trust_anchors_permute = data->set.tls_trust_anchors_permute;
   ssl_origin->http3_ssl_permute_extensions =
     Curl_ssl_http3_permute_extensions(data);
 
@@ -504,7 +504,7 @@ static CURLcode ssl_filter_config_tmp_init(
     ssl_easy_steal(data, STRING_SSL_PINNEDPUBLICKEY_PROXY);
   ssl_proxy->enable_ticket = data->set.ssl_enable_ticket;
   ssl_proxy->tls_grease_sigalgs = data->set.tls_grease_sigalgs;
-  ssl_proxy->tls_trust_anchors_sorted = data->set.tls_trust_anchors_sorted;
+  ssl_proxy->tls_trust_anchors_permute = data->set.tls_trust_anchors_permute;
   ssl_proxy->cert_blob = data->set.blobs[BLOB_CERT_PROXY];
   ssl_proxy->ca_info_blob = data->set.blobs[BLOB_CAINFO_PROXY];
   ssl_proxy->issuercert = ssl_easy_steal(data, STRING_SSL_ISSUERCERT_PROXY);

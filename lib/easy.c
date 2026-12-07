@@ -479,7 +479,7 @@ static CURLcode _do_impersonate(struct Curl_easy *data,
       return ret;
   }
 
-  data->set.tls_trust_anchors_sorted = !opts->tls_trust_anchors_permute;
+  data->set.tls_trust_anchors_permute = opts->tls_trust_anchors_permute;
 
   if(opts->tls_permute_extensions) {
     ret = curl_easy_setopt(data, CURLOPT_SSL_PERMUTE_EXTENSIONS, 1);

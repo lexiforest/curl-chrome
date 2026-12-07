@@ -71,7 +71,7 @@ struct ssl_filter_config {
   BIT(cache_session);    /* cache session or not */
   BIT(enable_ticket);    /* enable the TLS session ticket extension */
   BIT(tls_grease_sigalgs); /* GREASE in signature_algorithms */
-  BIT(tls_trust_anchors_sorted); /* sort encoded trust anchor IDs */
+  BIT(tls_trust_anchors_permute); /* shuffle encoded trust anchor IDs */
   BIT(http3_ssl_permute_extensions); /* HTTP/3 TLS extension permutation */
   BIT(deep_copy);        /* members are deep copies, eg. owned here */
   BIT(earlydata);        /* use TLS 1.3 early data */

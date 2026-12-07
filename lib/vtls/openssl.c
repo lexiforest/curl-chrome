@@ -4307,7 +4307,7 @@ static int trust_anchor_compare(const void *a, const void *b)
 }
 
 static CURLcode set_trust_anchors(struct Curl_easy *data, SSL_CTX *ctx,
-                                  const char *anchors, bool sorted)
+                                  const char *anchors, bool permute)
 {
   CBB ids;
   CURLcode result = CURLE_OK;
@@ -4379,7 +4379,7 @@ static CURLcode set_trust_anchors(struct Curl_easy *data, SSL_CTX *ctx,
     /* Chrome 154+ sorts the binary IDs lexicographically. For Chrome 152/153,
      * approximate hash-set ordering with a per-connection shuffle.
      * Leave the configured string unchanged for connection/cache keys. */
-    if(sorted)
+    if(!permute)
       qsort(ordered_ids, id_count, sizeof(*ordered_ids), trust_anchor_compare);
     else {
       for(i = id_count; i > 1; i--) {
@@ -4743,7 +4743,7 @@ CURLcode Curl_ossl_ctx_init(struct ossl_ctx *octx,
   if(conn_config->trust_anchors) {
     CURLcode result = set_trust_anchors(
       data, octx->ssl_ctx, conn_config->trust_anchors,
-      conn_config->tls_trust_anchors_sorted);
+      conn_config->tls_trust_anchors_permute);
     if(result)
       return result;
   }

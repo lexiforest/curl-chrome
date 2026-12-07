@@ -277,8 +277,8 @@ static CURLcode ssl_peer_key_build(struct ssl_filter_config *ssl,
   }
   if(ssl->trust_anchors) {
     result = curlx_dyn_addf(&buf, ":TRUSTANCHORS-%s:%s", ssl->trust_anchors,
-                            ssl->tls_trust_anchors_sorted ?
-                            "SORTED" : "PERMUTED");
+                            ssl->tls_trust_anchors_permute ?
+                            "PERMUTED" : "SORTED");
     if(result)
       goto out;
   }
