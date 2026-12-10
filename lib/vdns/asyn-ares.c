@@ -666,6 +666,11 @@ CURLcode Curl_async_getaddrinfo(struct Curl_easy *data,
   }
 #endif /* USE_HTTPSRR */
 
+  /* curl-impersonate: c-ares may run a callback right away, e.g. for a
+   * hosts file entry. Such a callback sets `done` while queries submitted
+   * after it are still outstanding. */
+  async->done = !async->queries_ongoing;
+
 out:
   ares->result = result;
   return result ? result : (async->queries_ongoing ? CURLE_AGAIN : CURLE_OK);
