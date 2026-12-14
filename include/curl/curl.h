@@ -2462,6 +2462,11 @@ typedef enum {
    * signature_algorithms extension (TCP only), as Chrome 158 does. */
   CURLOPT(CURLOPT_TLS_GREASE_SIGALGS, CURLOPTTYPE_LONG, 1042),
 
+  /* curl-impersonate: On followed navigation redirects, move the client hint
+   * headers behind Sec-Fetch-* and in front of Referer, Accept-Encoding,
+   * Accept-Language, Cookie and Priority, as Chromium does. */
+  CURLOPT(CURLOPT_REDIRECT_REORDER_CLIENT_HINTS, CURLOPTTYPE_LONG, 1043),
+
   CURLOPT_LASTENTRY /* the last unused */
 } CURLoption;
 

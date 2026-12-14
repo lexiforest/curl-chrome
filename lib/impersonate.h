@@ -71,6 +71,7 @@ struct impersonate_opts {
   bool http2_no_priority;  // disable http2 priority in header frame
   bool proxy_credential_no_reuse;  // do not reuse TLS sessions or connections from different proxy credentials
   bool split_cookies;  // split cookies into one Cookie header per pair
+  bool redirect_reorder_client_hints; /* reorder client hints on redirects */
   const char *form_boundary;
 
   /* Other TLS options will come here in the future once they are

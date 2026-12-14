@@ -312,6 +312,8 @@ static const struct LongShort aliases[] = {
   {"range",                      ARG_STRG, 'r', C_RANGE},
   {"rate",                       ARG_STRG, ' ', C_RATE},
   {"raw",                        ARG_BOOL, ' ', C_RAW},
+  {"redirect-reorder-client-hints", ARG_BOOL, ' ',
+   C_REDIRECT_REORDER_CLIENT_HINTS},
   {"referer",                    ARG_STRG, 'e', C_REFERER},
   {"remote-header-name",         ARG_BOOL, 'J', C_REMOTE_HEADER_NAME},
   {"remote-name",                ARG_BOOL, 'O', C_REMOTE_NAME},
@@ -2094,6 +2096,11 @@ static ParameterError opt_bool(struct OperationConfig *config,
     break;
   case C_TLS_USE_NEW_ALPS_CODEPOINT: /* --tls-use-new-alps-codepoint curl-impersonate */
     config->tls_use_new_alps_codepoint = toggle;
+    break;
+  case C_REDIRECT_REORDER_CLIENT_HINTS:
+    /* --redirect-reorder-client-hints curl-impersonate */
+    config->redirect_reorder_client_hints = toggle;
+    config->redirect_reorder_client_hints_set = TRUE;
     break;
   case C_HTTP2_NO_PRIORITY:
     if(!feature_http2)

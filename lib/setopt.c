@@ -541,6 +541,13 @@ static CURLcode setopt_long_bool(struct Curl_easy *data, CURLoption option,
     s->split_cookies = enabled;
     break;
 #endif
+  case CURLOPT_REDIRECT_REORDER_CLIENT_HINTS:
+    /*
+     * curl-impersonate: move the client hint headers like Chromium does on
+     * followed navigation redirects.
+     */
+    s->redirect_reorder_client_hints = enabled;
+    break;
   case CURLOPT_AUTOREFERER:
     /*
      * Switch on automatic referer that gets set if curl follows locations.

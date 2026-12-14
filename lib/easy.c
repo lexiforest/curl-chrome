@@ -701,6 +701,11 @@ static CURLcode _do_impersonate(struct Curl_easy *data,
   if(ret)
     return ret;
 
+  ret = curl_easy_setopt(data, CURLOPT_REDIRECT_REORDER_CLIENT_HINTS,
+                         opts->redirect_reorder_client_hints ? 1L : 0L);
+  if(ret)
+    return ret;
+
   if(opts->form_boundary) {
     ret = curl_easy_setopt(data, CURLOPT_FORM_BOUNDARY,
                            opts->form_boundary);

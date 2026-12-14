@@ -156,6 +156,8 @@ struct OperationConfig {
   bool http2_no_priority;
   bool tls_grease;
   bool tls_grease_sigalgs;
+  bool redirect_reorder_client_hints;
+  bool redirect_reorder_client_hints_set; /* given on the command line */
   char *tls_trust_anchors;
   char *tls_extension_order;
   char *tls_delegated_credentials;
