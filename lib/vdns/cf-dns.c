@@ -45,12 +45,19 @@ struct cf_dns_ctx {
   struct Curl_peer *peer;
   CURLcode resolv_result;
   timediff_t he_aaaa_await_ms;
+#ifdef USE_HTTPSRR
+  struct curltime https_await_start;
+#endif
   uint32_t resolv_id;
   uint8_t dns_queries;
   uint8_t transport;
   BIT(started);
   BIT(announced);
   BIT(for_proxy);
+#ifdef USE_HTTPSRR
+  BIT(https_await_started);
+  BIT(https_await_expired);
+#endif
 };
 
 static struct cf_dns_ctx *cf_dns_ctx_create(struct Curl_easy *data,
@@ -658,8 +665,8 @@ CURLcode Curl_conn_dns_add_https_resolve(struct Curl_easy *data,
 }
 
 /* Return the HTTPS-RR info from the first "resolve" filter at the
- * connection. If the DNS resolving is not done yet or if there
- * is no HTTPS-RR info, returns NULL.
+ * connection. If the DNS resolving is not done yet, if there is no
+ * HTTPS-RR info or if the connect stopped waiting for it, returns NULL.
  */
 const struct Curl_https_rrinfo *Curl_conn_dns_get_https(struct Curl_easy *data,
                                                         int8_t sockindex,
@@ -671,6 +678,8 @@ const struct Curl_https_rrinfo *Curl_conn_dns_get_https(struct Curl_easy *data,
       struct cf_dns_ctx *ctx = cf->ctx;
       if(Curl_peer_same_destination(ctx->peer, peer) &&
          (ctx->dns_queries & CURL_DNSQ_HTTPS)) {
+        if(ctx->https_await_expired)
+          return NULL;
         if(ctx->dns)
           return ctx->dns->hinfo;
         else
@@ -691,7 +700,7 @@ bool Curl_conn_dns_resolved_https(struct Curl_easy *data,
       struct cf_dns_ctx *ctx = cf->ctx;
       if(Curl_peer_same_destination(ctx->peer, peer) &&
          (ctx->dns_queries & CURL_DNSQ_HTTPS)) {
-        if(ctx->dns)
+        if(ctx->dns || ctx->https_await_expired)
           return TRUE;
         else
           return Curl_resolv_knows_https(data, ctx->resolv_id);
@@ -699,6 +708,83 @@ bool Curl_conn_dns_resolved_https(struct Curl_easy *data,
     }
   }
   return TRUE;
+}
+
+/* TRUE if any address resolve for `peer` is still waiting for answers */
+static bool cf_dns_addr_pending(struct Curl_easy *data,
+                                struct Curl_cfilter *cf,
+                                struct Curl_peer *peer)
+{
+  for(; cf; cf = cf->next) {
+    if(cf->cft == &Curl_cft_dns) {
+      struct cf_dns_ctx *ctx = cf->ctx;
+      if(Curl_peer_same_destination(ctx->peer, peer) &&
+         CURL_DNSQ_IS_ADDR(ctx->dns_queries) && ctx->started &&
+         !ctx->dns && !ctx->resolv_result &&
+         !Curl_resolv_has_answers(data, ctx->resolv_id, CURL_DNSQ_ADDR))
+        return TRUE;
+    }
+  }
+  return FALSE;
+}
+
+/* curl-impersonate: like Curl_conn_dns_resolved_https(), but bound how
+ * long a caller waits for an outstanding HTTPS-RR answer, the way Chrome
+ * does: the clock starts once all address queries for `peer` are answered
+ * and the caller is ready to use the HTTPS-RR. Returns TRUE while the
+ * caller should keep waiting, arming a timer for the remaining time.
+ * Returns FALSE once the answer is known or `max_wait_ms` has passed.
+ * A negative `max_wait_ms` waits until the resolve is done. */
+bool Curl_conn_dns_await_https(struct Curl_easy *data,
+                               int8_t sockindex,
+                               struct Curl_peer *peer,
+                               timediff_t max_wait_ms)
+{
+  struct Curl_cfilter *cf = data->conn->cfilter[sockindex];
+  for(; cf; cf = cf->next) {
+    if(cf->cft == &Curl_cft_dns) {
+      struct cf_dns_ctx *ctx = cf->ctx;
+      if(Curl_peer_same_destination(ctx->peer, peer) &&
+         (ctx->dns_queries & CURL_DNSQ_HTTPS)) {
+        const struct curltime *pnow;
+        timediff_t remain_ms;
+
+        if(ctx->dns || ctx->resolv_result || ctx->https_await_expired ||
+           Curl_resolv_knows_https(data, ctx->resolv_id))
+          return FALSE;
+        if(max_wait_ms < 0)
+          return TRUE;
+        if(!ctx->https_await_started) {
+          /* The address resolve filters stay unconnected, and keep
+           * polling their resolver, until this connect completes. Their
+           * answers wake us up. */
+          if(cf_dns_addr_pending(data, data->conn->cfilter[sockindex],
+                                 peer)) {
+            CURL_TRC_CF(data, cf, "awaiting address answers before "
+                        "limiting the HTTPS-RR wait");
+            return TRUE;
+          }
+          ctx->https_await_started = TRUE;
+          ctx->https_await_start = *Curl_pgrs_now(data);
+        }
+        pnow = Curl_pgrs_now(data);
+        remain_ms = max_wait_ms -
+                    curlx_ptimediff_ms(pnow, &ctx->https_await_start);
+        if(remain_ms > 0) {
+          CURL_TRC_CF(data, cf, "awaiting HTTPS-RR for %" FMT_TIMEDIFF_T
+                      "ms more", remain_ms);
+          Curl_expire_set(data, EXPIRE_HTTPSRR, remain_ms, pnow);
+          return TRUE;
+        }
+        ctx->https_await_expired = TRUE;
+        infof(data, "HTTPS-RR for %s:%u not answered within %" FMT_TIMEDIFF_T
+              "ms, continuing without it", peer->hostname, peer->port,
+              max_wait_ms);
+        return FALSE;
+      }
+    }
+  }
+  return FALSE;
 }
 
 #endif /* USE_HTTPSRR */

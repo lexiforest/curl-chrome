@@ -2135,10 +2135,9 @@ static CURLcode wssl_connect(struct Curl_cfilter *cf,
   if(connssl->connecting_state == ssl_connect_1) {
 #ifdef HAVE_WOLFSSL_CTX_GENERATEECHCONFIG
     /* if we do ECH and need the HTTPS-RR information for it,
-     * we delay the connect until it arrives or DNS resolve fails. */
-    if(Curl_ssl_need_httpsrr(cf) &&
-       !Curl_conn_dns_resolved_https(data, cf->sockindex,
-                                     connssl->peer.peer)) {
+     * we delay the connect until it arrives, DNS resolve fails or
+     * the wait limit is reached. */
+    if(Curl_ssl_await_httpsrr(cf, data, connssl->peer.peer)) {
       CURL_TRC_CF(data, cf, "need HTTPS-RR for ECH, delaying connect");
       return CURLE_OK;
     }

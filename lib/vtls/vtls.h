@@ -59,9 +59,14 @@ struct dynbuf;
 bool Curl_ssl_ech_enabled(struct Curl_cfilter *cf);
 /* TRUE if SSL ECH configuration requires DNS HTTPS-RR record */
 bool Curl_ssl_need_httpsrr(struct Curl_cfilter *cf);
+/* TRUE if the TLS connect should still be delayed for an HTTPS-RR answer */
+bool Curl_ssl_await_httpsrr(struct Curl_cfilter *cf,
+                            struct Curl_easy *data,
+                            struct Curl_peer *peer);
 #else
 #define Curl_ssl_ech_enabled(c)      FALSE
 #define Curl_ssl_need_httpsrr(c)     FALSE
+#define Curl_ssl_await_httpsrr(c, d, p) FALSE
 #endif /* USE_ECH */
 
 #define ALPN_ACCEPTED "ALPN: server accepted "

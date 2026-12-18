@@ -61,9 +61,14 @@ Curl_conn_dns_get_https(struct Curl_easy *data,
 bool Curl_conn_dns_resolved_https(struct Curl_easy *data,
                                   int8_t sockindex,
                                   struct Curl_peer *peer);
+bool Curl_conn_dns_await_https(struct Curl_easy *data,
+                               int8_t sockindex,
+                               struct Curl_peer *peer,
+                               timediff_t max_wait_ms);
 #else
 #define Curl_conn_dns_get_https(a, b, c)        NULL
 #define Curl_conn_dns_resolved_https(a, b, c)   TRUE
+#define Curl_conn_dns_await_https(a, b, c, d)   FALSE
 #endif
 
 extern struct Curl_cftype Curl_cft_dns;
