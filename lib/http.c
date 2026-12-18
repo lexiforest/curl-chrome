@@ -2809,6 +2809,9 @@ static CURLcode http_req_apply_header_order(struct Curl_easy *data,
      (data->conn->scheme->protocol & (CURLPROTO_WS | CURLPROTO_WSS)) &&
      CURL_EASY_STR(data, STRING_WS_HTTPHEADER_ORDER))
     order = CURL_EASY_STR(data, STRING_WS_HTTPHEADER_ORDER);
+  else if(data->state.this_is_a_follow &&
+          CURL_EASY_STR(data, STRING_HTTPHEADERS_REDIRECTED))
+    order = CURL_EASY_STR(data, STRING_HTTPHEADERS_REDIRECTED);
   else if(data->conn &&
           (Curl_conn_http_version(data, data->conn) == 30) &&
           CURL_EASY_STR(data, STRING_HTTP3_HTTPHEADER_ORDER))
@@ -2868,183 +2871,6 @@ static CURLcode http_req_apply_header_order(struct Curl_easy *data,
                             blen - (size_t)(header_lines_end - buf));
 
   curlx_free(lines);
-
-  if(result) {
-    curlx_dyn_free(&out);
-    return result;
-  }
-
-  /* Replace the caller's buffer only after the rebuild succeeds. */
-  old = *r;
-  *r = out;
-  out = old;
-  curlx_dyn_free(&out);
-  return CURLE_OK;
-}
-
-static bool http_hdr_is_client_hint(const struct http_hdr_line *line)
-{
-  /* The names in Chromium's kClientHintToNameMap: everything with the
-     "sec-ch-" prefix plus the legacy hints that predate it. */
-  return (line->namelen >= 7 && curl_strnequal(line->name, "sec-ch-", 7)) ||
-         http_header_name_match(line, STRCONST("device-memory")) ||
-         http_header_name_match(line, STRCONST("dpr")) ||
-         http_header_name_match(line, STRCONST("width")) ||
-         http_header_name_match(line, STRCONST("viewport-width")) ||
-         http_header_name_match(line, STRCONST("rtt")) ||
-         http_header_name_match(line, STRCONST("downlink")) ||
-         http_header_name_match(line, STRCONST("ect")) ||
-         http_header_name_match(line, STRCONST("save-data"));
-}
-
-/* Headers Chromium's network stack adds itself to each request it sends. */
-static bool http_hdr_is_net_layer(const struct http_hdr_line *line)
-{
-  return http_header_name_match(line, STRCONST("referer")) ||
-         http_header_name_match(line, STRCONST("accept-encoding")) ||
-         http_header_name_match(line, STRCONST("accept-language")) ||
-         http_header_name_match(line, STRCONST("cookie")) ||
-         http_header_name_match(line, STRCONST("if-none-match")) ||
-         http_header_name_match(line, STRCONST("if-modified-since")) ||
-         http_header_name_match(line, STRCONST("priority"));
-}
-
-/* Whether this is a Sec-Fetch-Mode header with a value other than
-   "navigate". */
-static bool http_hdr_is_non_navigation(const struct http_hdr_line *line)
-{
-  const char *value;
-  const char *end;
-
-  if(!http_header_name_match(line, STRCONST("sec-fetch-mode")))
-    return FALSE;
-  value = line->name + line->namelen + 1;
-  end = line->line + line->linelen;
-  while(value < end && ISBLANK(*value))
-    value++;
-  while(end > value && ISSPACE(end[-1]))
-    end--;
-  return (size_t)(end - value) != 8 || !curl_strnequal(value, "navigate", 8);
-}
-
-/* Parse the header line at `p`, return the start of the following line. */
-static const char *http_client_hints_next(struct http_hdr_line *line,
-                                          const char *p, const char *end)
-{
-  memset(line, 0, sizeof(*line));
-  http_header_order_parse_lines(line, 1, p, end);
-  return p + line->linelen;
-}
-
-/* Append the lines in [start, end) that are (`hints`) or are not client
-   hints, keeping their order. */
-static CURLcode http_client_hints_add(struct dynbuf *out,
-                                      const char *start, const char *end,
-                                      bool hints)
-{
-  struct http_hdr_line line;
-  const char *p = start;
-
-  while(p < end) {
-    p = http_client_hints_next(&line, p, end);
-    if(http_hdr_is_client_hint(&line) == hints) {
-      CURLcode result = curlx_dyn_addn(out, line.line, line.linelen);
-      if(result)
-        return result;
-    }
-  }
-  return CURLE_OK;
-}
-
-/*
- * curl-impersonate: On every followed navigation redirect, Chromium puts all
- * client hint headers in `removed_headers` and adds them back through
- * `modified_headers` (NavigationRequest::OnRedirectChecksComplete()).
- * net::RedirectUtil::UpdateHttpRequest() removes them and then merges, which
- * appends them behind the headers that stayed. The network stack adds its own
- * headers (Referer, Accept-Encoding, Accept-Language, Cookie, ...) to each
- * request, so those still come after the client hints. Other requests (fetch,
- * XHR, subresources) keep their client hints in place.
- */
-static CURLcode http_req_redirect_client_hints(struct Curl_easy *data,
-                                               struct dynbuf *r)
-{
-  struct http_hdr_line line;
-  struct dynbuf out;
-  struct dynbuf old;
-  char *buf;
-  const char *header_end;
-  const char *header_lines_end;
-  const char *request_end;
-  const char *header_start;
-  const char *insert = NULL;
-  const char *p;
-  size_t blen;
-  bool seen_hint = FALSE;
-  bool move = FALSE;
-  CURLcode result;
-
-  if(!data->state.this_is_a_follow ||
-     !data->set.redirect_reorder_client_hints)
-    return CURLE_OK;
-
-  buf = curlx_dyn_ptr(r);
-  blen = curlx_dyn_len(r);
-  if(!buf || !blen)
-    return CURLE_OK;
-
-  header_end = http_header_block_end(buf, blen);
-  if(!header_end)
-    return CURLE_OK;
-  /* Include the final header line's CRLF, but not the blank line. */
-  header_lines_end = header_end + 2;
-
-  request_end = memchr(buf, '\n', (size_t)(header_end - buf));
-  if(!request_end)
-    return CURLE_OK;
-  header_start = request_end + 1;
-
-  /* The client hints go right in front of the first network stack header
-     that follows them. Headers in front of the first client hint are not
-     looked at: without a header order, curl sends its own Referer and Cookie
-     there. Leave the request alone when it is not a navigation, has no
-     client hints or has them in place already. */
-  p = header_start;
-  while(p < header_lines_end) {
-    p = http_client_hints_next(&line, p, header_lines_end);
-    if(http_hdr_is_non_navigation(&line))
-      return CURLE_OK;
-    if(http_hdr_is_client_hint(&line)) {
-      seen_hint = TRUE;
-      if(insert)
-        move = TRUE;
-    }
-    else if(seen_hint && !insert) {
-      if(http_hdr_is_net_layer(&line))
-        insert = line.line;
-      else
-        move = TRUE;
-    }
-  }
-  if(!move)
-    return CURLE_OK;
-  if(!insert)
-    insert = header_lines_end;
-
-  /* Rebuild: the headers that stayed, the client hints, the network stack
-     headers, then the blank line and whatever follows it. */
-  curlx_dyn_init(&out, DYN_HTTP_REQUEST);
-  result = curlx_dyn_addn(&out, buf, (size_t)(header_start - buf));
-  if(!result)
-    result = http_client_hints_add(&out, header_start, insert, FALSE);
-  if(!result)
-    result = http_client_hints_add(&out, header_start, header_lines_end,
-                                   TRUE);
-  if(!result)
-    result = http_client_hints_add(&out, insert, header_lines_end, FALSE);
-  if(!result)
-    result = curlx_dyn_addn(&out, header_lines_end,
-                            blen - (size_t)(header_lines_end - buf));
 
   if(result) {
     curlx_dyn_free(&out);
@@ -3740,10 +3566,6 @@ CURLcode Curl_http(struct Curl_easy *data, bool *done)
   }
 
   result = http_req_apply_header_order(data, &req);
-  if(result)
-    goto out;
-
-  result = http_req_redirect_client_hints(data, &req);
   if(result)
     goto out;
 

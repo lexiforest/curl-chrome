@@ -108,6 +108,7 @@ static void free_config_fields(struct OperationConfig *config)
   curlx_safefree(config->ssl_cert_compression);
   curlx_safefree(config->ws_ssl_cert_compression);
   curlx_safefree(config->http_header_order);
+  curlx_safefree(config->http_headers_redirected);
   curlx_safefree(config->http2_pseudo_headers_order);
   curlx_safefree(config->http2_settings);
   curlx_safefree(config->http2_streams);

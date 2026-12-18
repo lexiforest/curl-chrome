@@ -167,6 +167,7 @@ static const struct LongShort aliases[] = {
   {"hostpubsha256",              ARG_STRG, ' ', C_HOSTPUBSHA256},
   {"hsts",                       ARG_STRG|ARG_TLS, ' ', C_HSTS},
   {"http-header-order",          ARG_STRG, ' ', C_HTTP_HEADER_ORDER},
+  {"http-headers-redirected",    ARG_STRG, ' ', C_HTTP_HEADERS_REDIRECTED},  // curl-impersonate
   {"http0.9",                    ARG_BOOL, ' ', C_HTTP0_9},
   {"http1.0",                    ARG_NONE, '0', C_HTTP1_0},
   {"http1.1",                    ARG_NONE, ' ', C_HTTP1_1},
@@ -312,8 +313,6 @@ static const struct LongShort aliases[] = {
   {"range",                      ARG_STRG, 'r', C_RANGE},
   {"rate",                       ARG_STRG, ' ', C_RATE},
   {"raw",                        ARG_BOOL, ' ', C_RAW},
-  {"redirect-reorder-client-hints", ARG_BOOL, ' ',
-   C_REDIRECT_REORDER_CLIENT_HINTS},
   {"referer",                    ARG_STRG, 'e', C_REFERER},
   {"remote-header-name",         ARG_BOOL, 'J', C_REMOTE_HEADER_NAME},
   {"remote-name",                ARG_BOOL, 'O', C_REMOTE_NAME},
@@ -2097,11 +2096,6 @@ static ParameterError opt_bool(struct OperationConfig *config,
   case C_TLS_USE_NEW_ALPS_CODEPOINT: /* --tls-use-new-alps-codepoint curl-impersonate */
     config->tls_use_new_alps_codepoint = toggle;
     break;
-  case C_REDIRECT_REORDER_CLIENT_HINTS:
-    /* --redirect-reorder-client-hints curl-impersonate */
-    config->redirect_reorder_client_hints = toggle;
-    config->redirect_reorder_client_hints_set = TRUE;
-    break;
   case C_HTTP2_NO_PRIORITY:
     if(!feature_http2)
       return PARAM_LIBCURL_DOESNT_SUPPORT;
@@ -2837,6 +2831,9 @@ static ParameterError opt_string(struct OperationConfig *config,
     break;
   case C_HTTP_HEADER_ORDER: /* --http-header-order curl-impersonate */
     err = getstr(&config->http_header_order, nextarg, ALLOW_BLANK);
+    break;
+  case C_HTTP_HEADERS_REDIRECTED: /* --http-headers-redirected curl-impersonate */
+    err = getstr(&config->http_headers_redirected, nextarg, ALLOW_BLANK);
     break;
   case C_HTTP2_SETTINGS:  /* --http2-settings curl-impersonate */
     if(!feature_http2)

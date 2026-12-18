@@ -560,6 +560,13 @@ static CURLcode _do_impersonate(struct Curl_easy *data,
       return ret;
   }
 
+  if(opts->http_headers_redirected) {
+    ret = curl_easy_setopt(data, CURLOPT_HTTPHEADERS_REDIRECTED,
+                           opts->http_headers_redirected);
+    if(ret)
+      return ret;
+  }
+
   if(opts->http3_http_header_order) {
     ret = curl_easy_setopt(data, CURLOPT_HTTP3_HTTPHEADER_ORDER,
                            opts->http3_http_header_order);
@@ -698,11 +705,6 @@ static CURLcode _do_impersonate(struct Curl_easy *data,
 
   ret = curl_easy_setopt(data, CURLOPT_SPLIT_COOKIES,
                          opts->split_cookies ? 1L : 0L);
-  if(ret)
-    return ret;
-
-  ret = curl_easy_setopt(data, CURLOPT_REDIRECT_REORDER_CLIENT_HINTS,
-                         opts->redirect_reorder_client_hints ? 1L : 0L);
   if(ret)
     return ret;
 

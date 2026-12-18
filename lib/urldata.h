@@ -857,6 +857,7 @@ enum dupstring {
   STRING_QUIC_CID_LENGTH,
   STRING_QUIC_TRANSPORT_PARAMETERS,
   STRING_HTTPHEADER_ORDER,
+  STRING_HTTPHEADERS_REDIRECTED,
   STRING_HTTP3_HTTPHEADER_ORDER,
   STRING_WS_HTTPHEADER_ORDER,
   STRING_TLS_EXTENSION_ORDER,
@@ -1181,7 +1182,6 @@ struct UserDefined {
   BIT(tls_signed_cert_timestamps);  /* TLS signed cert timestamps? */
   BIT(tls_status_request);  /* TLS status request */
   BIT(tls_use_new_alps_codepoint); /* TLS use new alps codepoint */
-  BIT(redirect_reorder_client_hints); /* reorder client hints on redirects */
   BIT(path_as_is);     /* allow dotdots? */
   BIT(pipewait);       /* wait for multiplex status before starting a new
                           connection */

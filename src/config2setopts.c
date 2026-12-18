@@ -787,12 +787,6 @@ static CURLcode http_setopts(struct OperationConfig *config, CURL *curl,
     my_setopt_long(curl, CURLOPT_HTTP2_NO_PRIORITY,
                    config->http2_no_priority);
 
-  /* Also send 0, so --no-redirect-reorder-client-hints overrides the
-     impersonation target. */
-  if(config->redirect_reorder_client_hints_set)
-    my_setopt_long(curl, CURLOPT_REDIRECT_REORDER_CLIENT_HINTS,
-                   config->redirect_reorder_client_hints ? 1L : 0L);
-
   if(config->http2_pseudo_headers_order)
     my_setopt_str(curl,
                   CURLOPT_HTTP2_PSEUDO_HEADERS_ORDER,
@@ -802,6 +796,11 @@ static CURLcode http_setopts(struct OperationConfig *config, CURL *curl,
     my_setopt_str(curl,
                   CURLOPT_HTTPHEADER_ORDER,
                   config->http_header_order);
+
+  if(config->http_headers_redirected)
+    my_setopt_str(curl,
+                  CURLOPT_HTTPHEADERS_REDIRECTED,
+                  config->http_headers_redirected);
 
   if(config->http2_settings)
     my_setopt_str(curl,

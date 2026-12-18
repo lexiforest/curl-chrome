@@ -44,6 +44,8 @@ struct impersonate_opts {
   const char *http2_pseudo_headers_order;
   const char *http2_settings;
   const char *http_header_order;
+  /* Header order on followed redirects, see CURLOPT_HTTPHEADERS_REDIRECTED */
+  const char *http_headers_redirected;
   const char *http3_http_header_order;
   const char *ws_http_header_order;
   int http2_window_update;
@@ -71,7 +73,6 @@ struct impersonate_opts {
   bool http2_no_priority;  // disable http2 priority in header frame
   bool proxy_credential_no_reuse;  // do not reuse TLS sessions or connections from different proxy credentials
   bool split_cookies;  // split cookies into one Cookie header per pair
-  bool redirect_reorder_client_hints; /* reorder client hints on redirects */
   const char *form_boundary;
 
   /* Other TLS options will come here in the future once they are
