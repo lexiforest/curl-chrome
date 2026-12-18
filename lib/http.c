@@ -2809,6 +2809,9 @@ static CURLcode http_req_apply_header_order(struct Curl_easy *data,
      (data->conn->scheme->protocol & (CURLPROTO_WS | CURLPROTO_WSS)) &&
      CURL_EASY_STR(data, STRING_WS_HTTPHEADER_ORDER))
     order = CURL_EASY_STR(data, STRING_WS_HTTPHEADER_ORDER);
+  else if(data->state.this_is_a_follow &&
+          CURL_EASY_STR(data, STRING_HTTPHEADERS_REDIRECTED))
+    order = CURL_EASY_STR(data, STRING_HTTPHEADERS_REDIRECTED);
   else if(data->conn &&
           (Curl_conn_http_version(data, data->conn) == 30) &&
           CURL_EASY_STR(data, STRING_HTTP3_HTTPHEADER_ORDER))

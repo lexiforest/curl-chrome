@@ -2747,6 +2747,10 @@ static CURLcode setopt_cptr_impersonate(struct Curl_easy *data,
     if(!setopt_valid_http_header_order(ptr))
       return CURLE_BAD_FUNCTION_ARGUMENT;
     return Curl_setstropt(data, STRING_HTTPHEADER_ORDER, ptr);
+  case CURLOPT_HTTPHEADERS_REDIRECTED:
+    if(!setopt_valid_http_header_order(ptr))
+      return CURLE_BAD_FUNCTION_ARGUMENT;
+    return Curl_setstropt(data, STRING_HTTPHEADERS_REDIRECTED, ptr);
   case CURLOPT_HTTP3_HTTPHEADER_ORDER:
     if(!setopt_valid_http_header_order(ptr))
       return CURLE_BAD_FUNCTION_ARGUMENT;

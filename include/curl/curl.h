@@ -2462,6 +2462,11 @@ typedef enum {
    * signature_algorithms extension (TCP only), as Chrome 158 does. */
   CURLOPT(CURLOPT_TLS_GREASE_SIGALGS, CURLOPTTYPE_LONG, 1042),
 
+  /* curl-impersonate: Comma-separated order for normal HTTP headers on
+   * followed redirects. If set, used instead of CURLOPT_HTTPHEADER_ORDER and
+   * CURLOPT_HTTP3_HTTPHEADER_ORDER for every request after the first. */
+  CURLOPT(CURLOPT_HTTPHEADERS_REDIRECTED, CURLOPTTYPE_STRINGPOINT, 1043),
+
   CURLOPT_LASTENTRY /* the last unused */
 } CURLoption;
 
