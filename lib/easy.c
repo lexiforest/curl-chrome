@@ -560,9 +560,9 @@ static CURLcode _do_impersonate(struct Curl_easy *data,
       return ret;
   }
 
-  if(opts->http_headers_redirected) {
-    ret = curl_easy_setopt(data, CURLOPT_HTTPHEADERS_REDIRECTED,
-                           opts->http_headers_redirected);
+  if(opts->http_header_order_redirected) {
+    ret = curl_easy_setopt(data, CURLOPT_HTTPHEADER_ORDER_REDIRECTED,
+                           opts->http_header_order_redirected);
     if(ret)
       return ret;
   }

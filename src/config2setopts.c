@@ -797,10 +797,9 @@ static CURLcode http_setopts(struct OperationConfig *config, CURL *curl,
                   CURLOPT_HTTPHEADER_ORDER,
                   config->http_header_order);
 
-  if(config->http_headers_redirected)
-    my_setopt_str(curl,
-                  CURLOPT_HTTPHEADERS_REDIRECTED,
-                  config->http_headers_redirected);
+  if(config->http_header_order_redirected)
+    MY_SETOPT_STR(curl, CURLOPT_HTTPHEADER_ORDER_REDIRECTED,
+                  config->http_header_order_redirected);
 
   if(config->http2_settings)
     my_setopt_str(curl,

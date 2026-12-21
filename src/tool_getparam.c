@@ -167,7 +167,8 @@ static const struct LongShort aliases[] = {
   {"hostpubsha256",              ARG_STRG, ' ', C_HOSTPUBSHA256},
   {"hsts",                       ARG_STRG|ARG_TLS, ' ', C_HSTS},
   {"http-header-order",          ARG_STRG, ' ', C_HTTP_HEADER_ORDER},
-  {"http-headers-redirected",    ARG_STRG, ' ', C_HTTP_HEADERS_REDIRECTED},  // curl-impersonate
+  {"http-header-order-redirected", ARG_STRG, ' ',
+                                   C_HTTP_HEADER_ORDER_REDIRECTED},
   {"http0.9",                    ARG_BOOL, ' ', C_HTTP0_9},
   {"http1.0",                    ARG_NONE, '0', C_HTTP1_0},
   {"http1.1",                    ARG_NONE, ' ', C_HTTP1_1},
@@ -2832,8 +2833,8 @@ static ParameterError opt_string(struct OperationConfig *config,
   case C_HTTP_HEADER_ORDER: /* --http-header-order curl-impersonate */
     err = getstr(&config->http_header_order, nextarg, ALLOW_BLANK);
     break;
-  case C_HTTP_HEADERS_REDIRECTED: /* --http-headers-redirected curl-impersonate */
-    err = getstr(&config->http_headers_redirected, nextarg, ALLOW_BLANK);
+  case C_HTTP_HEADER_ORDER_REDIRECTED: /* --http-header-order-redirected */
+    err = getstr(&config->http_header_order_redirected, nextarg, ALLOW_BLANK);
     break;
   case C_HTTP2_SETTINGS:  /* --http2-settings curl-impersonate */
     if(!feature_http2)

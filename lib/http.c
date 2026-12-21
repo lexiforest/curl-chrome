@@ -2788,10 +2788,33 @@ static void http_header_order_parse_lines(struct http_hdr_line *lines,
   }
 }
 
-static CURLcode http_req_apply_header_order(struct Curl_easy *data,
+static const char *http_request_header_order(struct Curl_easy *data,
+                                             unsigned char version)
+{
+  const char *order;
+
+  if(data->conn && data->conn->scheme &&
+     (data->conn->scheme->protocol & (CURLPROTO_WS | CURLPROTO_WSS)) &&
+     CURL_EASY_STR(data, STRING_WS_HTTPHEADER_ORDER))
+    return CURL_EASY_STR(data, STRING_WS_HTTPHEADER_ORDER);
+
+  order = CURL_EASY_STR(data, STRING_HTTPHEADER_ORDER_REDIRECTED);
+  if(data->state.this_is_a_follow && order) {
+    /* Use the effective mode after merging protocol and user headers. */
+    const char *mode = Curl_checkheaders(data, STRCONST("Sec-Fetch-Mode"));
+    if(mode && Curl_compareheader(mode, STRCONST("Sec-Fetch-Mode:"),
+                                  STRCONST("navigate")))
+      return order;
+  }
+
+  if(version == 30 && CURL_EASY_STR(data, STRING_HTTP3_HTTPHEADER_ORDER))
+    return CURL_EASY_STR(data, STRING_HTTP3_HTTPHEADER_ORDER);
+  return CURL_EASY_STR(data, STRING_HTTPHEADER_ORDER);
+}
+
+static CURLcode http_req_apply_header_order(const char *order,
                                             struct dynbuf *r)
 {
-  const char *order = CURL_EASY_STR(data, STRING_HTTPHEADER_ORDER);
   struct http_hdr_line *lines = NULL;
   struct dynbuf out;
   struct dynbuf old;
@@ -2804,18 +2827,6 @@ static CURLcode http_req_apply_header_order(struct Curl_easy *data,
   size_t blen;
   size_t nlines = 0;
   CURLcode result = CURLE_OK;
-
-  if(data->conn && data->conn->scheme &&
-     (data->conn->scheme->protocol & (CURLPROTO_WS | CURLPROTO_WSS)) &&
-     CURL_EASY_STR(data, STRING_WS_HTTPHEADER_ORDER))
-    order = CURL_EASY_STR(data, STRING_WS_HTTPHEADER_ORDER);
-  else if(data->state.this_is_a_follow &&
-          CURL_EASY_STR(data, STRING_HTTPHEADERS_REDIRECTED))
-    order = CURL_EASY_STR(data, STRING_HTTPHEADERS_REDIRECTED);
-  else if(data->conn &&
-          (Curl_conn_http_version(data, data->conn) == 30) &&
-          CURL_EASY_STR(data, STRING_HTTP3_HTTPHEADER_ORDER))
-    order = CURL_EASY_STR(data, STRING_HTTP3_HTTPHEADER_ORDER);
 
   if(!order)
     return CURLE_OK;
@@ -3565,7 +3576,8 @@ CURLcode Curl_http(struct Curl_easy *data, bool *done)
       goto out;
   }
 
-  result = http_req_apply_header_order(data, &req);
+  result = http_req_apply_header_order(
+    http_request_header_order(data, httpversion), &req);
   if(result)
     goto out;
 
