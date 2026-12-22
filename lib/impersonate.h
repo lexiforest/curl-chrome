@@ -44,6 +44,7 @@ struct impersonate_opts {
   const char *http2_pseudo_headers_order;
   const char *http2_settings;
   const char *http_header_order;
+  const char *http_header_order_redirected;
   const char *http3_http_header_order;
   const char *ws_http_header_order;
   int http2_window_update;

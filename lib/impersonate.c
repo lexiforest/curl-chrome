@@ -52,6 +52,11 @@ const struct impersonate_opts impersonations[] = {
     .tls_signed_cert_timestamps = true,
     .tls_grease = true,
     .split_cookies = true,
+    .http_header_order_redirected =
+      "host,upgrade-insecure-requests,user-agent,accept,sec-fetch-site,"
+      "sec-fetch-mode,sec-fetch-user,sec-fetch-dest,sec-ch-ua,"
+      "sec-ch-ua-mobile,sec-ch-ua-platform,referer,accept-encoding,"
+      "accept-language,cookie",
     .form_boundary = "webkit",
   },
   {
@@ -103,6 +108,11 @@ const struct impersonate_opts impersonations[] = {
     .tls_signed_cert_timestamps = true,
     .tls_grease = true,
     .split_cookies = true,
+    .http_header_order_redirected =
+      "host,upgrade-insecure-requests,user-agent,accept,sec-fetch-site,"
+      "sec-fetch-mode,sec-fetch-user,sec-fetch-dest,sec-ch-ua,"
+      "sec-ch-ua-mobile,sec-ch-ua-platform,referer,accept-encoding,"
+      "accept-language,cookie",
     .form_boundary = "webkit",
   },
   {
@@ -154,6 +164,11 @@ const struct impersonate_opts impersonations[] = {
     .tls_signed_cert_timestamps = true,
     .tls_grease = true,
     .split_cookies = true,
+    .http_header_order_redirected =
+      "host,upgrade-insecure-requests,user-agent,accept,sec-fetch-site,"
+      "sec-fetch-mode,sec-fetch-user,sec-fetch-dest,sec-ch-ua,"
+      "sec-ch-ua-mobile,sec-ch-ua-platform,referer,accept-encoding,"
+      "accept-language,cookie",
     .form_boundary = "webkit",
   },
   {
@@ -205,6 +220,11 @@ const struct impersonate_opts impersonations[] = {
     .tls_signed_cert_timestamps = true,
     .tls_grease = true,
     .split_cookies = true,
+    .http_header_order_redirected =
+      "host,upgrade-insecure-requests,user-agent,accept,sec-fetch-site,"
+      "sec-fetch-mode,sec-fetch-user,sec-fetch-dest,sec-ch-ua,"
+      "sec-ch-ua-mobile,sec-ch-ua-platform,referer,accept-encoding,"
+      "accept-language,cookie",
     .form_boundary = "webkit",
   },
   {
@@ -257,6 +277,11 @@ const struct impersonate_opts impersonations[] = {
     .tls_signed_cert_timestamps = true,
     .tls_grease = true,
     .split_cookies = true,
+    .http_header_order_redirected =
+      "host,upgrade-insecure-requests,user-agent,accept,sec-fetch-site,"
+      "sec-fetch-mode,sec-fetch-user,sec-fetch-dest,sec-ch-ua,"
+      "sec-ch-ua-mobile,sec-ch-ua-platform,referer,accept-encoding,"
+      "accept-language,cookie",
     .form_boundary = "webkit",
   },
   {
@@ -309,6 +334,11 @@ const struct impersonate_opts impersonations[] = {
     .tls_signed_cert_timestamps = true,
     .tls_grease = true,
     .split_cookies = true,
+    .http_header_order_redirected =
+      "host,upgrade-insecure-requests,user-agent,accept,sec-fetch-site,"
+      "sec-fetch-mode,sec-fetch-user,sec-fetch-dest,sec-ch-ua,"
+      "sec-ch-ua-mobile,sec-ch-ua-platform,referer,accept-encoding,"
+      "accept-language,cookie",
     .form_boundary = "webkit",
   },
   {
@@ -362,6 +392,11 @@ const struct impersonate_opts impersonations[] = {
     .tls_signed_cert_timestamps = true,
     .tls_grease = true,
     .split_cookies = true,
+    .http_header_order_redirected =
+      "host,upgrade-insecure-requests,user-agent,accept,sec-fetch-site,"
+      "sec-fetch-mode,sec-fetch-user,sec-fetch-dest,sec-ch-ua,"
+      "sec-ch-ua-mobile,sec-ch-ua-platform,referer,accept-encoding,"
+      "accept-language,cookie",
     .form_boundary = "webkit",
   },
   {
@@ -415,6 +450,11 @@ const struct impersonate_opts impersonations[] = {
     .tls_signed_cert_timestamps = true,
     .tls_grease = true,
     .split_cookies = true,
+    .http_header_order_redirected =
+      "host,upgrade-insecure-requests,user-agent,accept,sec-fetch-site,"
+      "sec-fetch-mode,sec-fetch-user,sec-fetch-dest,sec-ch-ua,"
+      "sec-ch-ua-mobile,sec-ch-ua-platform,referer,accept-encoding,"
+      "accept-language,cookie",
     .form_boundary = "webkit",
   },
   {
@@ -468,6 +508,11 @@ const struct impersonate_opts impersonations[] = {
     .tls_signed_cert_timestamps = true,
     .tls_grease = true,
     .split_cookies = true,
+    .http_header_order_redirected =
+      "host,upgrade-insecure-requests,user-agent,accept,sec-fetch-site,"
+      "sec-fetch-mode,sec-fetch-user,sec-fetch-dest,sec-ch-ua,"
+      "sec-ch-ua-mobile,sec-ch-ua-platform,referer,accept-encoding,"
+      "accept-language,cookie",
     .form_boundary = "webkit",
   },
   {
@@ -523,6 +568,11 @@ const struct impersonate_opts impersonations[] = {
     .tls_signed_cert_timestamps = true,
     .tls_grease = true,
     .split_cookies = true,
+    .http_header_order_redirected =
+      "host,upgrade-insecure-requests,user-agent,accept,sec-fetch-site,"
+      "sec-fetch-mode,sec-fetch-user,sec-fetch-dest,sec-ch-ua,"
+      "sec-ch-ua-mobile,sec-ch-ua-platform,referer,accept-encoding,"
+      "accept-language,priority,cookie",
     .form_boundary = "webkit",
   },
   {
@@ -578,6 +628,11 @@ const struct impersonate_opts impersonations[] = {
     .tls_signed_cert_timestamps = true,
     .tls_grease = true,
     .split_cookies = true,
+    .http_header_order_redirected =
+      "host,upgrade-insecure-requests,user-agent,accept,sec-fetch-site,"
+      "sec-fetch-mode,sec-fetch-user,sec-fetch-dest,sec-ch-ua,"
+      "sec-ch-ua-mobile,sec-ch-ua-platform,referer,accept-encoding,"
+      "accept-language,priority,cookie",
     .form_boundary = "webkit",
   },
   {
@@ -633,6 +688,11 @@ const struct impersonate_opts impersonations[] = {
     .tls_signed_cert_timestamps = true,
     .tls_grease = true,
     .split_cookies = true,
+    .http_header_order_redirected =
+      "host,upgrade-insecure-requests,user-agent,accept,sec-fetch-site,"
+      "sec-fetch-mode,sec-fetch-user,sec-fetch-dest,sec-ch-ua,"
+      "sec-ch-ua-mobile,sec-ch-ua-platform,referer,accept-encoding,"
+      "accept-language,priority,cookie",
     .form_boundary = "webkit",
   },
   {
@@ -688,6 +748,11 @@ const struct impersonate_opts impersonations[] = {
     .tls_signed_cert_timestamps = true,
     .tls_grease = true,
     .split_cookies = true,
+    .http_header_order_redirected =
+      "host,upgrade-insecure-requests,user-agent,accept,sec-fetch-site,"
+      "sec-fetch-mode,sec-fetch-user,sec-fetch-dest,sec-ch-ua,"
+      "sec-ch-ua-mobile,sec-ch-ua-platform,referer,accept-encoding,"
+      "accept-language,priority,cookie",
     .form_boundary = "webkit",
   },
   {
@@ -743,6 +808,11 @@ const struct impersonate_opts impersonations[] = {
     .tls_signed_cert_timestamps = true,
     .tls_grease = true,
     .split_cookies = true,
+    .http_header_order_redirected =
+      "host,upgrade-insecure-requests,user-agent,accept,sec-fetch-site,"
+      "sec-fetch-mode,sec-fetch-user,sec-fetch-dest,sec-ch-ua,"
+      "sec-ch-ua-mobile,sec-ch-ua-platform,referer,accept-encoding,"
+      "accept-language,priority,cookie",
     .form_boundary = "webkit",
   },
   {
@@ -798,6 +868,11 @@ const struct impersonate_opts impersonations[] = {
     .tls_signed_cert_timestamps = true,
     .tls_grease = true,
     .split_cookies = true,
+    .http_header_order_redirected =
+      "host,upgrade-insecure-requests,user-agent,accept,sec-fetch-site,"
+      "sec-fetch-mode,sec-fetch-user,sec-fetch-dest,sec-ch-ua,"
+      "sec-ch-ua-mobile,sec-ch-ua-platform,referer,accept-encoding,"
+      "accept-language,priority,cookie",
     .form_boundary = "webkit",
   },
   {
@@ -878,6 +953,11 @@ const struct impersonate_opts impersonations[] = {
     .tls_signed_cert_timestamps = true,
     .tls_grease = true,
     .split_cookies = true,
+    .http_header_order_redirected =
+      "host,upgrade-insecure-requests,user-agent,accept,sec-fetch-site,"
+      "sec-fetch-mode,sec-fetch-user,sec-fetch-dest,sec-ch-ua,"
+      "sec-ch-ua-mobile,sec-ch-ua-platform,referer,accept-encoding,"
+      "accept-language,priority,cookie",
     .form_boundary = "webkit",
   },
   {
@@ -958,6 +1038,11 @@ const struct impersonate_opts impersonations[] = {
     .tls_signed_cert_timestamps = true,
     .tls_grease = true,
     .split_cookies = true,
+    .http_header_order_redirected =
+      "host,upgrade-insecure-requests,user-agent,accept,sec-fetch-site,"
+      "sec-fetch-mode,sec-fetch-user,sec-fetch-dest,sec-ch-ua,"
+      "sec-ch-ua-mobile,sec-ch-ua-platform,referer,accept-encoding,"
+      "accept-language,priority,cookie",
     .form_boundary = "webkit",
   },
   {
@@ -1041,6 +1126,11 @@ const struct impersonate_opts impersonations[] = {
     .tls_signed_cert_timestamps = true,
     .tls_grease = true,
     .split_cookies = true,
+    .http_header_order_redirected =
+      "host,upgrade-insecure-requests,user-agent,accept,sec-fetch-site,"
+      "sec-fetch-mode,sec-fetch-user,sec-fetch-dest,sec-ch-ua,"
+      "sec-ch-ua-mobile,sec-ch-ua-platform,referer,accept-encoding,"
+      "accept-language,priority,cookie",
     .form_boundary = "webkit",
   },
   {
@@ -1076,6 +1166,11 @@ const struct impersonate_opts impersonations[] = {
     .http3_tls_extension_order = "17613-51-0-43-57-13-65037-10-45-16-27",
     .quic_transport_parameters = "5:6291456;12584:0x4f524947;8:100;9:103;17:1@1,GREASE;6:6291456;GREASE;1:30000;4:15728640;7:6291456;3:1472;15:AUTO;32:65536",
     .split_cookies = true,
+    .http_header_order_redirected =
+      "host,upgrade-insecure-requests,user-agent,accept,sec-fetch-site,"
+      "sec-fetch-mode,sec-fetch-user,sec-fetch-dest,sec-ch-ua,"
+      "sec-ch-ua-mobile,sec-ch-ua-platform,referer,accept-encoding,"
+      "accept-language,priority,cookie",
     .form_boundary = "webkit",
     .http2_stream_weight = 256,
     .http2_stream_exclusive = 1,
@@ -1143,6 +1238,11 @@ const struct impersonate_opts impersonations[] = {
     .http3_tls_extension_order = "17613-51-0-43-57-13-65037-10-45-16-27",
     .quic_transport_parameters = "5:6291456;12584:0x4f524947;8:100;9:103;17:1@1,GREASE;6:6291456;GREASE;1:30000;4:15728640;7:6291456;3:1472;15:AUTO;32:65536",
     .split_cookies = true,
+    .http_header_order_redirected =
+      "host,upgrade-insecure-requests,user-agent,accept,sec-fetch-site,"
+      "sec-fetch-mode,sec-fetch-user,sec-fetch-dest,sec-ch-ua,"
+      "sec-ch-ua-mobile,sec-ch-ua-platform,referer,accept-encoding,"
+      "accept-language,priority,cookie",
     .form_boundary = "webkit",
     .http2_stream_weight = 256,
     .http2_stream_exclusive = 1,
@@ -1193,7 +1293,11 @@ const struct impersonate_opts impersonations[] = {
     .alpn = true,
     .alps = true,
     .ech = "true",
-    .http_header_order = "host,sec-ch-ua,sec-ch-ua-mobile,sec-ch-ua-platform,upgrade-insecure-requests,user-agent,accept,sec-fetch-site,sec-fetch-mode,sec-fetch-user,sec-fetch-dest,referer,accept-encoding,accept-language,priority,cache-control,cookie",
+    .http_header_order =
+      "host,sec-ch-ua,sec-ch-ua-mobile,sec-ch-ua-platform,"
+      "upgrade-insecure-requests,user-agent,accept,sec-fetch-site,"
+      "sec-fetch-mode,sec-fetch-user,sec-fetch-dest,referer,accept-encoding,"
+      "accept-language,priority,cookie",
     .http3_http_header_order = "sec-ch-ua,sec-ch-ua-mobile,sec-ch-ua-platform,user-agent,accept,sec-fetch-site,sec-fetch-mode,sec-fetch-dest,referer,accept-encoding,accept-language,priority,cookie",
     .tls_session_ticket = true,
     .tls_permute_extensions = true,
@@ -1213,6 +1317,11 @@ const struct impersonate_opts impersonations[] = {
     .http3_tls_extension_order = "0-16-65037-43-17613-57-45-13-51-10-51764-27",
     .quic_transport_parameters = "12584:0x4f524947;15:AUTO;GREASE;4:15728640;32:65536;5:6291456;9:103;1:30000;6:6291456;7:6291456;17:1@1,GREASE;3:1472;8:100",
     .split_cookies = true,
+    .http_header_order_redirected =
+      "host,upgrade-insecure-requests,user-agent,accept,sec-fetch-site,"
+      "sec-fetch-mode,sec-fetch-user,sec-fetch-dest,sec-ch-ua,"
+      "sec-ch-ua-mobile,sec-ch-ua-platform,referer,accept-encoding,"
+      "accept-language,priority,cookie",
     .form_boundary = "webkit",
     .http2_stream_weight = 256,
     .http2_stream_exclusive = 1,
@@ -1230,7 +1339,6 @@ const struct impersonate_opts impersonations[] = {
       "Accept-Encoding: gzip, deflate, br, zstd",
       "Accept-Language: en-US,en;q=0.9",
       "Priority: u=0, i",
-      "Cache-Control: max-age=0",
     },
     .http3_headers = {
       "sec-ch-ua: \"Chromium\";v=\"152\", \"Not?A_Brand\";v=\"24\", \"Google Chrome\";v=\"152\"",
@@ -1239,8 +1347,8 @@ const struct impersonate_opts impersonations[] = {
       "user-agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36",
       "accept: text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
       "sec-fetch-site: none",
-      "sec-fetch-mode: cors",
-      "sec-fetch-dest: empty",
+      "sec-fetch-mode: navigate",
+      "sec-fetch-dest: document",
       "accept-encoding: gzip, deflate, br, zstd",
       "accept-language: en-US,en;q=0.9",
       "priority: u=1, i",
@@ -1262,7 +1370,11 @@ const struct impersonate_opts impersonations[] = {
     .alpn = true,
     .alps = true,
     .ech = "true",
-    .http_header_order = "host,sec-ch-ua,sec-ch-ua-mobile,sec-ch-ua-platform,upgrade-insecure-requests,user-agent,accept,sec-fetch-site,sec-fetch-mode,sec-fetch-user,sec-fetch-dest,referer,accept-encoding,accept-language,priority,cache-control,cookie",
+    .http_header_order =
+      "host,sec-ch-ua,sec-ch-ua-mobile,sec-ch-ua-platform,"
+      "upgrade-insecure-requests,user-agent,accept,sec-fetch-site,"
+      "sec-fetch-mode,sec-fetch-user,sec-fetch-dest,referer,accept-encoding,"
+      "accept-language,priority,cookie",
     .http3_http_header_order = "sec-ch-ua,sec-ch-ua-mobile,sec-ch-ua-platform,user-agent,accept,sec-fetch-site,sec-fetch-mode,sec-fetch-dest,referer,accept-encoding,accept-language,priority,cookie",
     .tls_session_ticket = true,
     .tls_permute_extensions = true,
@@ -1282,6 +1394,11 @@ const struct impersonate_opts impersonations[] = {
     .http3_tls_extension_order = "0-16-65037-43-17613-57-45-13-51-10-51764-27",
     .quic_transport_parameters = "12584:0x4f524947;15:AUTO;GREASE;4:15728640;32:65536;5:6291456;9:103;1:30000;6:6291456;7:6291456;17:1@1,GREASE;3:1472;8:100",
     .split_cookies = true,
+    .http_header_order_redirected =
+      "host,upgrade-insecure-requests,user-agent,accept,sec-fetch-site,"
+      "sec-fetch-mode,sec-fetch-user,sec-fetch-dest,sec-ch-ua,"
+      "sec-ch-ua-mobile,sec-ch-ua-platform,referer,accept-encoding,"
+      "accept-language,priority,cookie",
     .form_boundary = "webkit",
     .http2_stream_weight = 256,
     .http2_stream_exclusive = 1,
@@ -1299,7 +1416,6 @@ const struct impersonate_opts impersonations[] = {
       "Accept-Encoding: gzip, deflate, br, zstd",
       "Accept-Language: en-US,en;q=0.9",
       "Priority: u=0, i",
-      "Cache-Control: max-age=0",
     },
     .http3_headers = {
       "sec-ch-ua: \"Chromium\";v=\"152\", \"Not?A_Brand\";v=\"24\", \"Google Chrome\";v=\"152\"",
@@ -1308,8 +1424,8 @@ const struct impersonate_opts impersonations[] = {
       "user-agent: Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36",
       "accept: text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
       "sec-fetch-site: none",
-      "sec-fetch-mode: cors",
-      "sec-fetch-dest: empty",
+      "sec-fetch-mode: navigate",
+      "sec-fetch-dest: document",
       "accept-encoding: gzip, deflate, br, zstd",
       "accept-language: en-US,en;q=0.9",
       "priority: u=1, i",
@@ -1330,7 +1446,11 @@ const struct impersonate_opts impersonations[] = {
     .alpn = true,
     .alps = true,
     .ech = "true",
-    .http_header_order = "sec-ch-ua,sec-ch-ua-mobile,sec-ch-ua-platform,upgrade-insecure-requests,user-agent,accept,sec-fetch-site,sec-fetch-mode,sec-fetch-user,sec-fetch-dest,referer,accept-encoding,accept-language,priority,cache-control,cookie",
+    .http_header_order =
+      "sec-ch-ua,sec-ch-ua-mobile,sec-ch-ua-platform,"
+      "upgrade-insecure-requests,user-agent,accept,sec-fetch-site,"
+      "sec-fetch-mode,sec-fetch-user,sec-fetch-dest,referer,accept-encoding,"
+      "accept-language,priority,cookie",
     .http3_http_header_order = "sec-ch-ua,sec-ch-ua-mobile,sec-ch-ua-platform,upgrade-insecure-requests,user-agent,accept,sec-fetch-site,sec-fetch-mode,sec-fetch-user,sec-fetch-dest,referer,accept-encoding,accept-language,priority,cookie",
     .tls_session_ticket = true,
     .tls_permute_extensions = true,
@@ -1349,6 +1469,11 @@ const struct impersonate_opts impersonations[] = {
     .http3_tls_extension_order = "10-43-51764-27-17613-65037-45-16-51-13-0-57",
     .quic_transport_parameters = "5:6291456;8:100;7:6291456;4:15728640;17:1@GREASE,1;15:AUTO;3:1472;6:6291456;12584:0x4f524947;9:103;GREASE;1:30000;32:65536",
     .split_cookies = true,
+    .http_header_order_redirected =
+      "upgrade-insecure-requests,user-agent,accept,sec-fetch-site,"
+      "sec-fetch-mode,sec-fetch-user,sec-fetch-dest,sec-ch-ua,"
+      "sec-ch-ua-mobile,sec-ch-ua-platform,referer,accept-encoding,"
+      "accept-language,priority,cookie",
     .form_boundary = "webkit",
     .tls_grease_sigalgs = true,
     .http2_stream_weight = 256,
@@ -1367,7 +1492,6 @@ const struct impersonate_opts impersonations[] = {
       "Accept-Encoding: gzip, deflate, br, zstd",
       "Accept-Language: en-US,en;q=0.9",
       "Priority: u=0, i",
-      "Cache-Control: max-age=0",
     },
     .http3_headers = {
       "sec-ch-ua: \"Chromium\";v=\"154\", \"Google Chrome\";v=\"154\", \"Not A(Brand\";v=\"99\"",
@@ -1434,6 +1558,11 @@ const struct impersonate_opts impersonations[] = {
     .tls_signed_cert_timestamps = true,
     .tls_grease = true,
     .split_cookies = true,
+    .http_header_order_redirected =
+      "host,upgrade-insecure-requests,user-agent,accept,sec-fetch-site,"
+      "sec-fetch-mode,sec-fetch-user,sec-fetch-dest,sec-ch-ua,"
+      "sec-ch-ua-mobile,sec-ch-ua-platform,referer,accept-encoding,"
+      "accept-language,cookie",
     .form_boundary = "webkit",
   },
   {
@@ -1485,6 +1614,11 @@ const struct impersonate_opts impersonations[] = {
     .tls_signed_cert_timestamps = true,
     .tls_grease = true,
     .split_cookies = true,
+    .http_header_order_redirected =
+      "host,upgrade-insecure-requests,user-agent,accept,sec-fetch-site,"
+      "sec-fetch-mode,sec-fetch-user,sec-fetch-dest,sec-ch-ua,"
+      "sec-ch-ua-mobile,sec-ch-ua-platform,referer,accept-encoding,"
+      "accept-language,cookie",
     .form_boundary = "webkit",
   },
   {
@@ -1536,6 +1670,11 @@ const struct impersonate_opts impersonations[] = {
     .tls_signed_cert_timestamps = true,
     .tls_grease = true,
     .split_cookies = true,
+    .http_header_order_redirected =
+      "host,upgrade-insecure-requests,user-agent,accept,sec-fetch-site,"
+      "sec-fetch-mode,sec-fetch-user,sec-fetch-dest,sec-ch-ua,"
+      "sec-ch-ua-mobile,sec-ch-ua-platform,referer,accept-encoding,"
+      "accept-language,cookie",
     .form_boundary = "webkit",
   },
   {
@@ -1587,6 +1726,11 @@ const struct impersonate_opts impersonations[] = {
     .tls_signed_cert_timestamps = true,
     .tls_grease = true,
     .split_cookies = true,
+    .http_header_order_redirected =
+      "host,upgrade-insecure-requests,user-agent,accept,sec-fetch-site,"
+      "sec-fetch-mode,sec-fetch-user,sec-fetch-dest,sec-ch-ua,"
+      "sec-ch-ua-mobile,sec-ch-ua-platform,referer,accept-encoding,"
+      "accept-language,cookie",
     .form_boundary = "webkit",
   },
   {
@@ -1903,8 +2047,8 @@ const struct impersonate_opts impersonations[] = {
       "Accept: text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
       "Accept-Language: en-US,en;q=0.9",
       "Accept-Encoding: gzip, deflate, br, zstd",
-      "Sec-Fetch-Dest: empty",
-      "Sec-Fetch-Mode: cors",
+      "Sec-Fetch-Dest: document",
+      "Sec-Fetch-Mode: navigate",
       "Sec-Fetch-Site: same-origin",
       "Priority: u=4",
       "TE: trailers",
@@ -1990,8 +2134,8 @@ const struct impersonate_opts impersonations[] = {
       "Accept: text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
       "Accept-Language: en-US,en;q=0.9",
       "Accept-Encoding: gzip, deflate, br, zstd",
-      "Sec-Fetch-Dest: empty",
-      "Sec-Fetch-Mode: cors",
+      "Sec-Fetch-Dest: document",
+      "Sec-Fetch-Mode: navigate",
       "Sec-Fetch-Site: same-origin",
       "Priority: u=4",
       "TE: trailers",
@@ -2851,6 +2995,9 @@ const struct impersonate_opts impersonations[] = {
     .http3_tls_extension_order = "0-10-16-5-13-18-51-45-43-57-27",
     .quic_transport_parameters = "9:8;14:64;15:AUTO;1:300000;4:16777216;5:2097152;6:2097152;7:2097152",
     .split_cookies = true,
+    .http_header_order_redirected =
+      "accept,referer,sec-fetch-site,sec-fetch-mode,user-agent,"
+      "accept-language,sec-fetch-dest,priority,accept-encoding,cookie",
     .form_boundary = "webkit",
     .http2_stream_weight = 0,
     .http2_stream_exclusive = 0,
