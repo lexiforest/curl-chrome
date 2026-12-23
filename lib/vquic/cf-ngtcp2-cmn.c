@@ -1941,6 +1941,9 @@ static CURLcode cf_connect_start(struct Curl_cfilter *cf,
   ctx->conn_ref.get_conn = get_conn;
   ctx->conn_ref.user_data = cf;
 
+  if(data->set.quic_shared_packet_number)
+    ngtcp2_conn_set_shared_pkt_num(ctx->qconn, 1);
+
   if(curlx_dyn_len(&ctx->tp_raw)) {
     ngtcp2_transport_params_raw raw = {
       (const uint8_t *)curlx_dyn_ptr(&ctx->tp_raw),

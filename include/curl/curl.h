@@ -2467,6 +2467,10 @@ typedef enum {
    * HTTP and HTTP/3 orders. NULL clears the order. */
   CURLOPT(CURLOPT_HTTPHEADER_ORDER_REDIRECTED, CURLOPTTYPE_STRINGPOINT, 1043),
 
+  /* curl-impersonate: Number QUIC packets of all packet number spaces from
+   * a single sequence, as Chrome does. */
+  CURLOPT(CURLOPT_QUIC_SHARED_PACKET_NUMBER, CURLOPTTYPE_LONG, 1044),
+
   CURLOPT_LASTENTRY /* the last unused */
 } CURLoption;
 

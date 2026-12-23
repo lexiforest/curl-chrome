@@ -844,6 +844,9 @@ static CURLcode setopt_long_bool(struct Curl_easy *data, CURLoption option,
   case CURLOPT_TLS_GREASE_SIGALGS:
     s->tls_grease_sigalgs = enabled;
     break;
+  case CURLOPT_QUIC_SHARED_PACKET_NUMBER:
+    s->quic_shared_packet_number = enabled;
+    break;
   case CURLOPT_TLS_KEY_USAGE_NO_CHECK:
     s->tls_key_usage_no_check = enabled;
     break;

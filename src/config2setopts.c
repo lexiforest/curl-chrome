@@ -862,6 +862,9 @@ static CURLcode http_setopts(struct OperationConfig *config, CURL *curl,
     my_setopt_long(curl, CURLOPT_QUIC_INITIAL_PACKET_NUMBER,
                    config->quic_initial_packet_number);
 
+  if(config->quic_shared_packet_number)
+    my_setopt_long(curl, CURLOPT_QUIC_SHARED_PACKET_NUMBER, 1L);
+
   if(config->quic_transport_parameters)
     my_setopt_str(curl,
                   CURLOPT_QUIC_TRANSPORT_PARAMETERS,

@@ -53,6 +53,7 @@ struct impersonate_opts {
   const char *http3_settings;
   const char *quic_cid_length;
   long quic_initial_packet_number;
+  bool quic_shared_packet_number;
   const char *quic_transport_parameters;
   bool tls_permute_extensions;
   bool tls_trust_anchors_permute; /* shuffle IDs; omitted/false sorts them */
