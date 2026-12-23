@@ -37,6 +37,7 @@
 #include "progress.h"
 #include "curlx/win32-fopen.h"
 #include "curlx/dynbuf.h"
+#include "curlx/strparse.h"
 #include "http1.h"
 #include "select.h"
 #include "transfer.h"
@@ -427,7 +428,7 @@ static nghttp3_callbacks ngh3_callbacks = {
 #endif
 
 static void h3_apply_setting(nghttp3_settings *settings,
-                             unsigned long id, uint64_t value)
+                             curl_off_t id, uint64_t value)
 {
   switch(id) {
   case 1: /* SETTINGS_QPACK_MAX_TABLE_CAPACITY */
@@ -455,7 +456,7 @@ static void h3_apply_setting(nghttp3_settings *settings,
   }
 }
 
-static bool h3_setting_supported(unsigned long id)
+static bool h3_setting_supported(curl_off_t id)
 {
   switch(id) {
   case 1:
@@ -532,64 +533,43 @@ static size_t populate_h3_settings(nghttp3_settings_entry *iv,
                                    struct Curl_easy *data)
 {
   const char *h3_settings = CURL_EASY_STR(data, STRING_HTTP3_SETTINGS);
-  char *tmp;
-  char *setting;
   size_t i = 0;
 
-  if(!h3_settings || !*h3_settings)
-    return 0;
+  while(h3_settings && *h3_settings) {
+    struct Curl_str setting;
+    const char *p;
+    curl_off_t id, value;
 
-  tmp = curlx_strdup(h3_settings);
-  if(!tmp)
-    return 0;
-
-  setting = strtok(tmp, ";");
-  while(setting) {
-    char *colon = strchr(setting, ':');
-    char *end = NULL;
-    unsigned long id;
-    unsigned long long value;
-
-    if(curl_strequal(setting, "GREASE")) {
+    while(*h3_settings == ';')
+      ++h3_settings;
+    if(curlx_str_until(&h3_settings, &setting, CURL_MAX_INPUT_LENGTH, ';'))
+      break;
+    if(curlx_str_casecompare(&setting, "GREASE")) {
       if(iv && (i < ivlen)) {
         if(h3_generate_grease_setting(data, &iv[i]))
           ++i;
       }
-      setting = strtok(NULL, ";");
       continue;
     }
 
-    if(!colon) {
-      setting = strtok(NULL, ";");
+    p = curlx_str(&setting);
+    curlx_str_passblanks(&p);
+    if(curlx_str_number(&p, &id, NGTCP2_MAX_VARINT) ||
+       curlx_str_single(&p, ':'))
       continue;
-    }
-    *colon = '\0';
-    id = strtoul(setting, &end, 10);
-    if(!*setting || (end && *end)) {
-      setting = strtok(NULL, ";");
+    curlx_str_passblanks(&p);
+    if(curlx_str_number(&p, &value, NGTCP2_MAX_VARINT) ||
+       p != h3_settings || !h3_setting_supported(id))
       continue;
-    }
-    value = strtoull(colon + 1, &end, 10);
-    if(!*(colon + 1) || (end && *end)) {
-      setting = strtok(NULL, ";");
-      continue;
-    }
-
-    if(!h3_setting_supported(id)) {
-      setting = strtok(NULL, ";");
-      continue;
-    }
 
     h3_apply_setting(settings, id, (uint64_t)value);
     if(iv && (i < ivlen)) {
-      iv[i].id = id;
+      iv[i].id = (uint64_t)id;
       iv[i].value = (uint64_t)value;
       ++i;
     }
-    setting = strtok(NULL, ";");
   }
 
-  curlx_free(tmp);
   return i;
 }
 
