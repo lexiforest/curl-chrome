@@ -157,6 +157,7 @@ struct OperationConfig {
   bool http2_no_priority;
   bool tls_grease;
   bool tls_grease_sigalgs;
+  bool quic_shared_packet_number;
   char *tls_trust_anchors;
   char *tls_extension_order;
   char *tls_delegated_credentials;

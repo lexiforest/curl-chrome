@@ -607,6 +607,11 @@ static CURLcode _do_impersonate(struct Curl_easy *data,
   if(ret)
     return ret;
 
+  ret = curl_easy_setopt(data, CURLOPT_QUIC_SHARED_PACKET_NUMBER,
+                         opts->quic_shared_packet_number ? 1L : 0L);
+  if(ret)
+    return ret;
+
   if(opts->quic_transport_parameters) {
     ret = curl_easy_setopt(data, CURLOPT_QUIC_TRANSPORT_PARAMETERS,
                            opts->quic_transport_parameters);

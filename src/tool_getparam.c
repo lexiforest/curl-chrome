@@ -308,6 +308,7 @@ static const struct LongShort aliases[] = {
   {"quic-cid-length",            ARG_STRG|ARG_TLS, ' ', C_QUIC_CID_LENGTH},  // curl-impersonate
   {"quic-initial-packet-number", ARG_STRG|ARG_TLS, ' ',
    C_QUIC_INITIAL_PACKET_NUMBER},  /* curl-impersonate */
+  {"quic-shared-packet-number",  ARG_BOOL, ' ', C_QUIC_SHARED_PACKET_NUMBER},
   {"quic-transport-params",      ARG_STRG|ARG_TLS, ' ', C_QUIC_TRANSPORT_PARAMETERS},  // curl-impersonate
   {"quote",                      ARG_STRG, 'Q', C_QUOTE},
   {"random-file",                ARG_FILE|ARG_DEPR, ' ', C_RANDOM_FILE},
@@ -2093,6 +2094,9 @@ static ParameterError opt_bool(struct OperationConfig *config,
     break;
   case C_TLS_GREASE_SIGALGS:  /* --tls-grease-sigalgs curl-impersonate */
     config->tls_grease_sigalgs = toggle;
+    break;
+  case C_QUIC_SHARED_PACKET_NUMBER:  /* curl-impersonate */
+    config->quic_shared_packet_number = toggle;
     break;
   case C_TLS_USE_NEW_ALPS_CODEPOINT: /* --tls-use-new-alps-codepoint curl-impersonate */
     config->tls_use_new_alps_codepoint = toggle;
