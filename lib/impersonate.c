@@ -1142,6 +1142,7 @@ const struct impersonate_opts impersonations[] = {
     .curves = "X25519MLKEM768:X25519:P-256:P-384",
     .http3_curves = "X25519MLKEM768:X25519:P-256:P-384",
     .sig_hash_algs = "mldsa44:mldsa65:mldsa87:ecdsa_secp256r1_sha256:rsa_pss_rsae_sha256:rsa_pkcs1_sha256:ecdsa_secp384r1_sha384:rsa_pss_rsae_sha384:rsa_pkcs1_sha384:rsa_pss_rsae_sha512:rsa_pkcs1_sha512",
+    .http3_sig_hash_algs = "ecdsa_secp256r1_sha256:rsa_pss_rsae_sha256:rsa_pkcs1_sha256:ecdsa_secp384r1_sha384:rsa_pss_rsae_sha384:rsa_pkcs1_sha384:rsa_pss_rsae_sha512:rsa_pkcs1_sha512:rsa_pkcs1_sha1",
     .cert_compression = "brotli",
     .tls_delegated_credentials = NULL,
     .alpn = true,
@@ -1172,6 +1173,8 @@ const struct impersonate_opts impersonations[] = {
       "sec-ch-ua-mobile,sec-ch-ua-platform,referer,accept-encoding,"
       "accept-language,priority,cookie",
     .form_boundary = "webkit",
+    .quic_cid_length = "webkit",
+    .quic_initial_packet_number = 1,
     .http2_stream_weight = 256,
     .http2_stream_exclusive = 1,
     .http_headers = {
@@ -1214,6 +1217,7 @@ const struct impersonate_opts impersonations[] = {
     .curves = "X25519MLKEM768:X25519:P-256:P-384",
     .http3_curves = "X25519MLKEM768:X25519:P-256:P-384",
     .sig_hash_algs = "mldsa44:mldsa65:mldsa87:ecdsa_secp256r1_sha256:rsa_pss_rsae_sha256:rsa_pkcs1_sha256:ecdsa_secp384r1_sha384:rsa_pss_rsae_sha384:rsa_pkcs1_sha384:rsa_pss_rsae_sha512:rsa_pkcs1_sha512",
+    .http3_sig_hash_algs = "ecdsa_secp256r1_sha256:rsa_pss_rsae_sha256:rsa_pkcs1_sha256:ecdsa_secp384r1_sha384:rsa_pss_rsae_sha384:rsa_pkcs1_sha384:rsa_pss_rsae_sha512:rsa_pkcs1_sha512:rsa_pkcs1_sha1",
     .cert_compression = "brotli",
     .tls_delegated_credentials = NULL,
     .alpn = true,
@@ -1244,6 +1248,8 @@ const struct impersonate_opts impersonations[] = {
       "sec-ch-ua-mobile,sec-ch-ua-platform,referer,accept-encoding,"
       "accept-language,priority,cookie",
     .form_boundary = "webkit",
+    .quic_cid_length = "webkit",
+    .quic_initial_packet_number = 1,
     .http2_stream_weight = 256,
     .http2_stream_exclusive = 1,
     .http_headers = {
@@ -1286,6 +1292,7 @@ const struct impersonate_opts impersonations[] = {
     .curves = "X25519MLKEM768:X25519:P-256:P-384",
     .http3_curves = "X25519MLKEM768:X25519:P-256:P-384",
     .sig_hash_algs = "mldsa44:mldsa65:mldsa87:ecdsa_secp256r1_sha256:rsa_pss_rsae_sha256:rsa_pkcs1_sha256:ecdsa_secp384r1_sha384:rsa_pss_rsae_sha384:rsa_pkcs1_sha384:rsa_pss_rsae_sha512:rsa_pkcs1_sha512",
+    .http3_sig_hash_algs = "ecdsa_secp256r1_sha256:rsa_pss_rsae_sha256:rsa_pkcs1_sha256:ecdsa_secp384r1_sha384:rsa_pss_rsae_sha384:rsa_pkcs1_sha384:rsa_pss_rsae_sha512:rsa_pkcs1_sha512:rsa_pkcs1_sha1",
     .cert_compression = "brotli",
     .tls_delegated_credentials = NULL,
     .tls_trust_anchors = "11129.9.11,11129.9.7,52580.200109.1.18,11129.9.10,11129.9.8,44947.2.13,44947.2.14,44947.2.1,52580.200109.1.11,11129.9.15,44947.2.20,11129.9.1,11129.9.4,11129.9.12,44947.2.18,44947.2.15,11129.9.13,52580.200109.1.13,52580.200109.1.10,52580.200109.1.12,52580.200109.1.9,11129.9.6,52580.200109.1.7,11129.9.5,44947.2.6,52580.200109.1.19,44947.2.19,52580.200109.1.8",
@@ -1323,6 +1330,8 @@ const struct impersonate_opts impersonations[] = {
       "sec-ch-ua-mobile,sec-ch-ua-platform,referer,accept-encoding,"
       "accept-language,priority,cookie",
     .form_boundary = "webkit",
+    .quic_cid_length = "webkit",
+    .quic_initial_packet_number = 1,
     .http2_stream_weight = 256,
     .http2_stream_exclusive = 1,
     .http_headers = {
@@ -1363,6 +1372,7 @@ const struct impersonate_opts impersonations[] = {
     .curves = "X25519MLKEM768:X25519:P-256:P-384",
     .http3_curves = "X25519MLKEM768:X25519:P-256:P-384",
     .sig_hash_algs = "mldsa44:mldsa65:mldsa87:ecdsa_secp256r1_sha256:rsa_pss_rsae_sha256:rsa_pkcs1_sha256:ecdsa_secp384r1_sha384:rsa_pss_rsae_sha384:rsa_pkcs1_sha384:rsa_pss_rsae_sha512:rsa_pkcs1_sha512",
+    .http3_sig_hash_algs = "ecdsa_secp256r1_sha256:rsa_pss_rsae_sha256:rsa_pkcs1_sha256:ecdsa_secp384r1_sha384:rsa_pss_rsae_sha384:rsa_pkcs1_sha384:rsa_pss_rsae_sha512:rsa_pkcs1_sha512:rsa_pkcs1_sha1",
     .cert_compression = "brotli",
     .tls_delegated_credentials = NULL,
     .tls_trust_anchors = "11129.9.11,11129.9.7,52580.200109.1.18,11129.9.10,11129.9.8,44947.2.13,44947.2.14,44947.2.1,52580.200109.1.11,11129.9.15,44947.2.20,11129.9.1,11129.9.4,11129.9.12,44947.2.18,44947.2.15,11129.9.13,52580.200109.1.13,52580.200109.1.10,52580.200109.1.12,52580.200109.1.9,11129.9.6,52580.200109.1.7,11129.9.5,44947.2.6,52580.200109.1.19,44947.2.19,52580.200109.1.8",
@@ -1400,6 +1410,8 @@ const struct impersonate_opts impersonations[] = {
       "sec-ch-ua-mobile,sec-ch-ua-platform,referer,accept-encoding,"
       "accept-language,priority,cookie",
     .form_boundary = "webkit",
+    .quic_cid_length = "webkit",
+    .quic_initial_packet_number = 1,
     .http2_stream_weight = 256,
     .http2_stream_exclusive = 1,
     .http_headers = {
@@ -1440,6 +1452,7 @@ const struct impersonate_opts impersonations[] = {
     .curves = "X25519MLKEM768:X25519:P-256:P-384",
     .http3_curves = "X25519MLKEM768:X25519:P-256:P-384",
     .sig_hash_algs = "mldsa44:mldsa65:mldsa87:ecdsa_secp256r1_sha256:rsa_pss_rsae_sha256:rsa_pkcs1_sha256:ecdsa_secp384r1_sha384:rsa_pss_rsae_sha384:rsa_pkcs1_sha384:rsa_pss_rsae_sha512:rsa_pkcs1_sha512",
+    .http3_sig_hash_algs = "ecdsa_secp256r1_sha256:rsa_pss_rsae_sha256:rsa_pkcs1_sha256:ecdsa_secp384r1_sha384:rsa_pss_rsae_sha384:rsa_pkcs1_sha384:rsa_pss_rsae_sha512:rsa_pkcs1_sha512:rsa_pkcs1_sha1",
     .cert_compression = "brotli",
     .tls_delegated_credentials = NULL,
     .tls_trust_anchors = "44947.2.1,44947.2.6,44947.2.13,44947.2.14,44947.2.15,44947.2.18,44947.2.19,44947.2.20,52580.200109.1.7,52580.200109.1.8,52580.200109.1.9,52580.200109.1.10,52580.200109.1.11,52580.200109.1.12,52580.200109.1.13,52580.200109.1.18,52580.200109.1.19,11129.9.1,11129.9.4,11129.9.5,11129.9.6,11129.9.7,11129.9.8,11129.9.10,11129.9.11,11129.9.12,11129.9.13,11129.9.15",
@@ -1475,6 +1488,8 @@ const struct impersonate_opts impersonations[] = {
       "sec-ch-ua-mobile,sec-ch-ua-platform,referer,accept-encoding,"
       "accept-language,priority,cookie",
     .form_boundary = "webkit",
+    .quic_cid_length = "webkit",
+    .quic_initial_packet_number = 1,
     .tls_grease_sigalgs = true,
     .http2_stream_weight = 256,
     .http2_stream_exclusive = 1,
